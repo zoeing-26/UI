@@ -246,6 +246,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     { labelKey: 'manufacturers', icon: 'factory',    link: '/manufacturers' },
     { labelKey: 'inventory',     icon: 'inventory_2', link: '/inventory' },
     { labelKey: 'about',         icon: 'info',       link: '/about' },
+    { labelKey: 'assistant',     icon: 'support_agent', link: '/assistant' },
   ];
 
   ngOnInit(): void {

@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { RagService } from '../../rag/rag.service';
 import { ApiService } from './api.service';
 import { SafeStorageService } from './safe-storage.service';
 import { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from '../../models/product.model';
@@ -8,6 +9,7 @@ import { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from '../../
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
+  private readonly chat = inject(RagService);
   private readonly router = inject(Router);
   private readonly storage = inject(SafeStorageService);
   private readonly TOKEN_KEY = 'zoieng_token';
@@ -51,6 +53,7 @@ export class AuthService {
    * POST /api/v1/auth/logout
    */
   logout(): void {
+    this.chat.clear();
     this._token.set(null);
     this._user.set(null);
     this.storage.removeItem(this.TOKEN_KEY);

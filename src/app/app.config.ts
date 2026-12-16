@@ -42,5 +42,6 @@ export const appConfig: ApplicationConfig = {
     // hydration, and cache GET responses made on the server so the browser does
     // not re-fetch data that is already embedded in the HTML (ng-state).
     provideClientHydration(withEventReplay()),
+    provideHttpClient(withFetch()),
   ],
 };

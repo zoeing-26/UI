@@ -1,0 +1,56 @@
+<section class="chat">
+  <h2>Product assistant</h2>
+
+  <div class="messages">
+    @if (messages().length === 0) {
+      <p class="hint">Ask about products in our catalog, for example:</p>
+      <div class="suggestions">
+        @for (s of suggestions; track s) {
+          <button type="button" (click)="send(s)">{{ s }}</button>
+        }
+      </div>
+    }
+
+    @for (m of messages(); track $index) {
+      <div class="msg" [class.user]="m.role === 'user'" [class.error]="m.error">
+        @if (m.text) {
+          <p class="text">{{ m.text }}</p>
+        }
+
+        @if (m.products?.length) {
+          <ul>
+            @for (product of m.products; track product.url) {
+              <li>
+                <a class="product-link" [routerLink]="product.url">{{ product.name }}</a>
+                @if (product.product_code) {
+                  <p class="text">Product code: {{ product.product_code }}</p>
+                }
+                <p class="text">Availability: {{ product.availability }}</p>
+                <p class="text">{{ product.description }}</p>
+                @if (product.reason) {
+                  <p class="text"><strong>Why this product?</strong> {{ product.reason }}</p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="msg typing">Thinking…</div>
+    }
+  </div>
+
+  <form class="input" (ngSubmit)="send()">
+    <input
+      name="question"
+      [(ngModel)]="question"
+      placeholder="Ask about a product…"
+      maxlength="1000"
+      autocomplete="off"
+      [disabled]="loading()"
+    />
+    <button type="submit" [disabled]="loading() || question.trim().length < 3">Ask</button>
+  </form>
+</section>

@@ -83,6 +83,11 @@ export const routes: Routes = [
     title: 'Create Account | ZO-Industrial Engineering Supplies',
   },
   {
+  path: 'assistant',
+  loadComponent: () =>
+    import('./rag/rag-chat.component').then((m) => m.RagChatComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
