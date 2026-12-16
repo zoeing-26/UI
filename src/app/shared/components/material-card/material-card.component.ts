@@ -13,91 +13,93 @@ import { ApiMaterial } from '../../../models/product.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, InrCurrencyPipe],
   template: `
-    <div class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.3rem] border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-[0_18px_34px_rgba(15,23,42,0.08)] transition-all duration-250 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_22px_40px_rgba(15,23,42,0.12)] dark:border-slate-700 dark:bg-gradient-to-b dark:from-slate-900 dark:to-slate-950 dark:shadow-[0_20px_36px_rgba(2,8,23,0.45)]"
-         (click)="onCardClick()">
-
-      <div class="relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950" style="height:210px">
+    <article
+      class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[var(--panel-radius)] border border-[var(--border)] bg-[var(--surface-card)] shadow-[var(--shadow-sm)] transition duration-200 hover:-translate-y-0.5 hover:border-zoeing-steel/50 hover:shadow-[var(--shadow-md)]"
+      (click)="onCardClick()"
+    >
+      <!-- Image -->
+      <div class="relative flex items-center justify-center overflow-hidden bg-[var(--surface-2)]" style="height: 168px;">
         @if (mat().image) {
           <img
             [src]="mat().image!"
             [alt]="mat().name"
-            class="w-full object-contain p-4 transition-transform duration-250 group-hover:scale-[1.03]"
-            style="max-height:170px"
+            class="h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.04]"
             loading="lazy"
           />
         } @else {
-          <div class="flex flex-col items-center justify-center gap-1 select-none text-slate-300 dark:text-slate-600">
-            <span class="material-icons text-4xl">image</span>
-            <span class="text-[10px] uppercase tracking-[0.2em]">No Image</span>
+          <div class="flex flex-col items-center gap-1 select-none text-[var(--text-faint)]">
+            <span class="material-icons text-3xl">precision_manufacturing</span>
+            <span class="text-[10px] uppercase tracking-[0.16em]">No image</span>
           </div>
         }
 
-        @if (mat().industry) {
-          <span class="absolute left-3 top-3 rounded-full bg-amber-300/95 px-2 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-slate-900 shadow-sm">
-            {{ mat().industry }}
-          </span>
-        }
-
         @if (blocked()) {
-          <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-red-600/95 px-2 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-white shadow-sm">
+          <span class="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-zoeing-danger px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white">
             <span class="material-icons text-[11px]">public_off</span> Blocked
           </span>
         }
       </div>
 
-      <div class="flex flex-1 flex-col gap-2 p-4">
+      <!-- Body -->
+      <div class="flex flex-1 flex-col gap-2 p-3.5">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+          <p class="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
             {{ mat().product_code }}
           </p>
           @if (inStock()) {
-            <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+            <span class="shrink-0 rounded-full bg-zoeing-success/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-zoeing-success">
               In stock
             </span>
           }
         </div>
 
-        <p class="flex-1 text-[15px] font-semibold leading-snug text-slate-800 dark:text-slate-100 line-clamp-2">
+        <h3 class="line-clamp-2 text-[14px] font-semibold leading-snug text-[var(--text-primary)]">
           {{ mat().name || mat().product_code }}
-        </p>
+        </h3>
 
-        <p class="text-[11px] font-medium text-amber-700 dark:text-amber-300">Economy Series</p>
+        @if (mat().industry) {
+          <p class="truncate text-[11px] font-medium text-zoeing-accent-dark dark:text-zoeing-accent-light">
+            {{ mat().industry }}
+          </p>
+        }
 
-        <div class="mt-1 flex items-end justify-between gap-2">
-          <div>
-            @if (mat().price) {
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">Price from</p>
-              <p class="text-base font-bold text-[#0d4c6a] dark:text-[#f4c977]">
+        <div class="mt-auto flex items-end justify-between gap-2 pt-1">
+          @if (mat().price) {
+            <div>
+              <p class="text-[10px] text-[var(--text-faint)]">Price from</p>
+              <p class="font-display text-[17px] font-bold leading-tight text-zoeing-primary dark:text-zoeing-accent-light">
                 {{ mat().price! | inrCurrency }}
               </p>
-            } @else {
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 italic">Price on Request</p>
-            }
-          </div>
+            </div>
+          } @else {
+            <p class="text-[11px] italic text-[var(--text-muted)]">Price on request</p>
+          }
+          @if (inStock() && !blocked()) {
+            <span class="shrink-0 text-[10px] font-semibold text-zoeing-success">{{ mat().count }} units</span>
+          }
         </div>
 
         <div class="pt-1">
           @if (blocked()) {
-            <p class="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-red-500 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400">
+            <p class="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
               <span class="material-icons text-[13px]">public_off</span>
               Not available in {{ regionName() }}
             </p>
-          } @else if (inStock()) {
-            <p class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-              ● Stock available • {{ mat().count }} units
-            </p>
-          } @else {
+          } @else if (!inStock()) {
             <button
-              class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-3 py-3 text-[11px] font-semibold text-white transition-colors hover:bg-sky-700"
+              type="button"
+              class="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-zoeing-steel/40 px-3 text-[11px] font-bold text-zoeing-primary transition-colors hover:bg-zoeing-primary hover:text-white dark:border-zoeing-accent/40 dark:text-zoeing-accent-light dark:hover:bg-zoeing-accent dark:hover:text-zoeing-primary-dark"
               (click)="onRequestMail(); $event.stopPropagation()"
             >
-              <span class="material-icons text-[14px]">mail</span>
-              Request by Mail
+              <span class="material-icons text-[15px]">mail</span>
+              Request by mail
             </button>
+          } @else {
+            <p class="text-[11px] font-medium text-[var(--text-muted)]">Ready to dispatch</p>
           }
         </div>
       </div>
-    </div>
+    </article>
   `,
 })
 export class MaterialCardComponent {

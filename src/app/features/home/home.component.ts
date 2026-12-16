@@ -25,26 +25,32 @@ import { CartService } from '../../core/services/cart.service';
   ],
   template: `
   <main class="bg-transparent">
-    <div class="max-w-7xl mx-auto px-3 md:px-4 pb-12">
+    <div class="shell pb-12">
       <div class="pt-5">
         <app-brand-hero />
       </div>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-3">
-        <div class="card p-4">
-          <div class="eyebrow">Fast sourcing</div>
-          <h3 class="mt-3 text-xl font-black text-slate-900 dark:text-white">Precision built for industrial teams</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Get the right components with faster approvals, clearer specs, and a more reliable procurement flow.</p>
+      <div class="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+        <div class="panel p-4 sm:p-5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-zoeing-primary/10 text-zoeing-primary dark:bg-zoeing-accent/15 dark:text-zoeing-accent-light">
+            <span class="material-icons text-[18px]">bolt</span>
+          </span>
+          <h3 class="mt-3 font-display text-base font-bold text-[var(--text-primary)]">Faster approvals</h3>
+          <p class="mt-1.5 text-[13px] leading-6 text-[var(--text-muted)]">Clear specs and a short procurement flow, from search to quote.</p>
         </div>
-        <div class="card p-4">
-          <div class="eyebrow">Trusted supply</div>
-          <h3 class="mt-3 text-xl font-black text-slate-900 dark:text-white">Cross-industry coverage</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">From maintenance and utility projects to manufacturing and automation, we support the full buying journey.</p>
+        <div class="panel p-4 sm:p-5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-zoeing-primary/10 text-zoeing-primary dark:bg-zoeing-accent/15 dark:text-zoeing-accent-light">
+            <span class="material-icons text-[18px]">factory</span>
+          </span>
+          <h3 class="mt-3 font-display text-base font-bold text-[var(--text-primary)]">Cross-industry coverage</h3>
+          <p class="mt-1.5 text-[13px] leading-6 text-[var(--text-muted)]">Maintenance, utilities, manufacturing and automation in one catalogue.</p>
         </div>
-        <div class="card p-4">
-          <div class="eyebrow">Expert support</div>
-          <h3 class="mt-3 text-xl font-black text-slate-900 dark:text-white">Human guidance, digital convenience</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Speak with sourcing specialists while using a high-clarity experience designed to move proposals forward quickly.</p>
+        <div class="panel p-4 sm:p-5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-zoeing-accent/10 text-zoeing-accent-dark dark:bg-zoeing-accent/15 dark:text-zoeing-accent-light">
+            <span class="material-icons text-[18px]">support_agent</span>
+          </span>
+          <h3 class="mt-3 font-display text-base font-bold text-[var(--text-primary)]">Expert support</h3>
+          <p class="mt-1.5 text-[13px] leading-6 text-[var(--text-muted)]">Sourcing specialists on hand while you browse and order.</p>
         </div>
       </div>
 
@@ -63,7 +69,7 @@ import { CartService } from '../../core/services/cart.service';
         @defer (on viewport) {
           <app-automation-components />
         } @placeholder {
-          <div class="h-64 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse my-6"></div>
+          <div class="my-6 h-64 animate-pulse rounded-2xl bg-[var(--surface-2)]"></div>
         }
       </div>
     </div>

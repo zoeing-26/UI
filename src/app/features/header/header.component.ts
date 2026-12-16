@@ -8,9 +8,8 @@ import { Subscription, filter } from 'rxjs';
 import { ThemeService } from '../../core/services/theme.service';
 import { LanguageService } from '../../core/services/language.service';
 import { CartService } from '../../core/services/cart.service';
-import { AuthService } from '../../core/services/auth.service';
 
-interface NavItem { label: string; key: string; link: string; hasDropdown?: boolean; badge?: string; badgeColor?: string; }
+interface NavItem { labelKey: string; icon: string; link: string; exact?: boolean; }
 
 @Component({
   selector: 'app-header',
@@ -18,148 +17,203 @@ interface NavItem { label: string; key: string; link: string; hasDropdown?: bool
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
-  <header class="sticky-header shadow-[0_10px_30px_rgba(15,23,42,0.06)] backdrop-blur-md" [class.scrolled]="isScrolled()">
+  <header class="site-header" [class.scrolled]="isScrolled()">
 
-    <div class="border-b border-[#dfeaf1] bg-[#f4f6f8] px-3 py-2.5 sm:px-4 dark:border-gray-800 dark:bg-gray-900">
-      <div class="mx-auto flex max-w-[1420px] flex-wrap items-center gap-2 sm:gap-3 md:flex-nowrap md:gap-4">
+    <!-- Row 1: identity, search, account actions -->
+    <div class="shell flex flex-wrap items-center gap-3 py-3 md:flex-nowrap md:gap-5">
 
-        <a routerLink="/" class="shrink-0" aria-label="ZO-Industrial Engineering Supplies Home">
-          <img
-            src="assets/ZO_Industrial_Engineering_Supplies_Transparent.svg"
-            alt="ZO-Industrial Engineering Supplies"
-            class="h-9 w-auto sm:h-10 md:h-[52px]"
-          />
+      <a routerLink="/" class="shrink-0" aria-label="ZO-Industrial Engineering Supplies Home">
+        <img
+          src="assets/ZO_Industrial_Engineering_Supplies_Transparent.svg"
+          alt="ZO-Industrial Engineering Supplies"
+          class="logo-auto h-9 w-auto sm:h-10 md:h-11"
+        />
+      </a>
+
+      <form class="relative order-last w-full min-w-0 basis-full md:order-none md:w-auto md:basis-0 md:flex-1" (ngSubmit)="triggerSearch()" role="search">
+        <span class="material-icons pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[var(--text-faint)]">search</span>
+        <input
+          type="search"
+          class="search-field"
+          [placeholder]="lang.t('search_placeholder')"
+          [(ngModel)]="searchQuery"
+          name="q"
+          [attr.aria-label]="lang.t('search')"
+        />
+        <button type="submit" class="search-submit" [attr.aria-label]="lang.t('search')">
+          <span class="material-icons text-[16px]">search</span>
+          <span class="hidden sm:inline">{{ lang.t('search') }}</span>
+        </button>
+      </form>
+
+      <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="theme.toggle()"
+          [title]="theme.isDark() ? 'Light Mode' : 'Dark Mode'"
+          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+          <span class="material-icons text-[20px]">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</span>
+        </button>
+
+        <a
+          routerLink="/cart"
+          class="icon-btn relative"
+          [attr.aria-label]="lang.t('cart')"
+        >
+          <span class="material-icons text-[20px]">shopping_cart</span>
+          @if (cartCount() > 0) {
+            <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-zoeing-accent px-1 text-[9px] font-bold text-white">
+              {{ cartCount() > 99 ? '99+' : cartCount() }}
+            </span>
+          }
         </a>
 
-        <div class="relative min-w-0 flex-1">
-          <input
-            type="text"
-            class="w-full rounded-full border border-[#dfe5ec] bg-[#eef3f7] py-2 pl-3 pr-10 text-xs text-gray-900 placeholder:text-gray-500 focus:border-[#0b4d69] focus:outline-none focus:ring-2 focus:ring-[#0b4d69]/10 sm:py-2.5 sm:pl-4 sm:pr-12 sm:text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-zoeing-gold dark:focus:ring-zoeing-gold/20"
-            [placeholder]="lang.t('search_placeholder')"
-            [(ngModel)]="searchQuery"
-            (keyup.enter)="triggerSearch()"
-          />
-          <button
-            class="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[#f5a63a] text-white shadow-[0_8px_16px_rgba(245,166,58,0.35)] transition hover:brightness-105 sm:h-9 sm:w-9"
-            (click)="triggerSearch()"
-            type="button"
-            aria-label="Search products"
-          >
-            <span class="material-icons text-base">search</span>
-          </button>
-        </div>
+        <a
+          routerLink="/login"
+          class="hidden items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:border-zoeing-primary hover:bg-zoeing-primary hover:text-white sm:flex dark:hover:border-zoeing-accent dark:hover:bg-zoeing-accent dark:hover:text-zoeing-primary-dark"
+        >
+          <span class="material-icons text-[16px]">person</span>
+          <span class="whitespace-nowrap">{{ lang.t('login') }}</span>
+        </a>
 
-        <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-          <button
-            class="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-[#0b4d69] shadow-sm transition hover:bg-white dark:bg-white/10 dark:text-amber-300 dark:hover:bg-white/20"
-            (click)="theme.toggle()"
-            [title]="theme.isDark() ? 'Light Mode' : 'Dark Mode'"
-            type="button"
-            aria-label="Toggle theme"
-          >
-            @if (theme.isDark()) {
-              <span class="material-icons text-lg">light_mode</span>
-            } @else {
-              <span class="material-icons text-lg">dark_mode</span>
-            }
-          </button>
-
-          <a routerLink="/cart" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-[#1d2b36] shadow-sm transition hover:bg-white dark:bg-white/10 dark:text-gray-100 dark:hover:bg-white/20">
-            <span class="material-icons text-lg">shopping_cart</span>
-            @if (cartCount() > 0) {
-              <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#d95431] text-[9px] font-bold text-white">
-                {{ cartCount() > 99 ? '99+' : cartCount() }}
-              </span>
-            }
-          </a>
-
-          <a routerLink="/login" class="hidden items-center gap-1.5 rounded-full bg-[#f5a63a] px-3 py-2 text-xs font-bold text-white shadow-[0_10px_20px_rgba(245,166,58,0.28)] transition hover:brightness-105 sm:flex">
-            <span class="material-icons text-sm">person</span>
-            <span class="whitespace-nowrap">{{ lang.t('login') }}</span>
-          </a>
-
-          <button
-            class="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-[#0b4d69] shadow-sm transition hover:bg-white md:hidden dark:bg-white/10 dark:text-gray-100 dark:hover:bg-white/20"
-            (click)="toggleMobileMenu()"
-            type="button"
-            [attr.aria-expanded]="mobileMenuOpen()"
-            aria-label="Toggle mobile menu"
-          >
-            <span class="material-icons">{{ mobileMenuOpen() ? 'close' : 'menu' }}</span>
-          </button>
-
-          <div class="hidden items-center gap-1 rounded-full border border-[#dfe5ec] bg-white/80 px-1.5 py-1 text-[11px] font-semibold text-[#1d2b36] md:flex dark:border-gray-700 dark:bg-white/10 dark:text-gray-100">
-            <button class="rounded-full px-2 py-1" [class.text-[#0b4d69]="lang.lang() === 'en' && !theme.isDark()" [class.text-amber-300]="lang.lang() === 'en' && theme.isDark()" (click)="setLang('en')">EN</button>
-            <span class="text-gray-300 dark:text-gray-600">|</span>
-            <button class="rounded-full px-2 py-1" [class.text-[#0b4d69]="lang.lang() === 'hi' && !theme.isDark()" [class.text-amber-300]="lang.lang() === 'hi' && theme.isDark()" (click)="setLang('hi')">हि</button>
-          </div>
-
-          <button class="hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-[#1d2b36] hover:bg-white/80 transition-colors md:flex dark:text-gray-100 dark:hover:bg-white/10">
-            {{ lang.t('other') }}
-            <span class="material-icons text-sm">expand_more</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="icon-btn lg:hidden"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="mobile-navigation"
+          [attr.aria-label]="lang.t('menu')"
+        >
+          <span class="material-icons">{{ mobileMenuOpen() ? 'close' : 'menu' }}</span>
+        </button>
       </div>
     </div>
 
-    <nav class="bg-[#0b506d]">
-      <div class="mx-auto flex max-w-[1420px] items-center px-2 md:px-0">
-        @if (!isMobile()) {
-          <div class="hidden flex-1 items-center md:flex">
-            <a
-              routerLink="/"
-              routerLinkActive="bg-white/12 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,0.5)]"
-              [routerLinkActiveOptions]="{ exact: true }"
-              class="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
-            >
-              <span class="material-icons text-base">home</span>
-              Home
-            </a>
+    <!-- Row 2: primary navigation -->
+    <nav class="site-nav" aria-label="Primary navigation">
+      <div class="shell flex items-center gap-1">
 
-            @for (item of navItems; track item.key) {
-              <a [routerLink]="item.link"
-                routerLinkActive="bg-white/12 text-white shadow-[inset_0_-2px_0_rgba(255,255,255,0.5)]"
-                [routerLinkActiveOptions]="{ exact: item.link !== '/manufacturers' }"
-                class="flex items-center gap-1 whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">
-                {{ item.label }}
-                @if (item.badge) {
-                  <span class="ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold" [class]="item.badgeColor || 'bg-red-600 text-white'">{{ item.badge }}</span>
-                }
-                @if (item.hasDropdown) {
-                  <span class="material-icons text-xs">expand_more</span>
-                }
-              </a>
+        <div class="hidden flex-1 items-center gap-0.5 lg:flex">
+          @for (item of navItems; track item.link) {
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              class="nav-link"
+            >
+              <span class="material-icons text-[17px]">{{ item.icon }}</span>
+              {{ lang.t(item.labelKey) }}
+            </a>
+          }
+        </div>
+
+        <div class="hidden items-center gap-2 py-2 lg:flex">
+          <div class="flex items-center rounded-full border border-white/20 px-1 text-[11px] font-semibold">
+            <button
+              type="button"
+              class="rounded-full px-2 py-1 transition"
+              [class]="lang.lang() === 'en' ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white'"
+              (click)="setLang('en')"
+            >EN</button>
+            <button
+              type="button"
+              class="rounded-full px-2 py-1 transition"
+              [class]="lang.lang() === 'hi' ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white'"
+              (click)="setLang('hi')"
+            >हि</button>
+          </div>
+
+          <div class="relative" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              class="nav-link rounded-full"
+              (click)="toggleMore()"
+              [attr.aria-expanded]="moreOpen()"
+              aria-haspopup="menu"
+            >
+              {{ lang.t('more') }}
+              <span class="material-icons text-base transition-transform" [class.rotate-180]="moreOpen()">expand_more</span>
+            </button>
+
+            @if (moreOpen()) {
+              <div class="more-menu" role="menu">
+                <a routerLink="/quote" (click)="closeMore()" class="more-menu-item" role="menuitem">
+                  <span class="material-icons text-[16px]">description</span>
+                  {{ lang.t('request_quote') }}
+                </a>
+                <a routerLink="/cart" (click)="closeMore()" class="more-menu-item" role="menuitem">
+                  <span class="material-icons text-[16px]">shopping_cart</span>
+                  {{ lang.t('cart') }}
+                </a>
+                <a routerLink="/register" (click)="closeMore()" class="more-menu-item" role="menuitem">
+                  <span class="material-icons text-[16px]">person_add</span>
+                  {{ lang.t('register') }}
+                </a>
+                <a routerLink="/about" (click)="closeMore()" class="more-menu-item" role="menuitem">
+                  <span class="material-icons text-[16px]">info</span>
+                  {{ lang.t('about') }}
+                </a>
+              </div>
             }
           </div>
-        }
 
-        <a routerLink="/quote" [queryParams]="{fresh: '1'}"
-           class="ml-auto flex items-center gap-2 rounded-md bg-gradient-to-r from-[#f0a648] to-[#d88b32] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(216,139,50,0.3)] transition hover:brightness-110 md:rounded-l-md md:rounded-r-none">
-          <span class="material-icons text-sm">description</span>
+          <a routerLink="/quote" [queryParams]="{ fresh: '1' }" class="quote-cta">
+            <span class="material-icons text-[16px]">description</span>
+            {{ lang.t('quote_order') }}
+          </a>
+        </div>
+
+        <a routerLink="/quote" [queryParams]="{ fresh: '1' }"
+           class="ml-auto flex items-center gap-2 py-3 text-sm font-bold text-white lg:hidden">
+          <span class="material-icons text-[18px]">description</span>
           {{ lang.t('quote_order') }}
         </a>
       </div>
 
       @if (mobileMenuOpen()) {
-        <div class="md:hidden border-t border-white/10 bg-[#0a465d]">
-          <a
-            routerLink="/"
-            (click)="closeMobileMenu()"
-            class="flex w-full items-center gap-2 border-b border-white/10 px-6 py-3 text-left text-sm text-slate-200 hover:bg-white/10 hover:text-white"
-          >
-            <span class="material-icons text-sm">home</span>
-            Home
-          </a>
-          @for (item of navItems; track item.key) {
-            <a [routerLink]="item.link"
-              (click)="closeMobileMenu()"
-              routerLinkActive="bg-white/10 text-white"
-              [routerLinkActiveOptions]="{ exact: item.link !== '/manufacturers' }"
-              class="block border-b border-white/10 px-6 py-3 text-left text-sm text-slate-200 hover:bg-white/10 hover:text-white"
-            >
-              {{ item.label }}
+        <div id="mobile-navigation" class="mobile-menu animate-fade-slide lg:hidden">
+          <div class="shell py-2">
+            @for (item of navItems; track item.link) {
+              <a
+                [routerLink]="item.link"
+                (click)="closeMobileMenu()"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                class="mobile-nav-link"
+              >
+                <span class="material-icons text-[18px]">{{ item.icon }}</span>
+                {{ lang.t(item.labelKey) }}
+              </a>
+            }
+
+            <div class="flex items-center justify-between gap-3 py-3">
+              <a routerLink="/login" (click)="closeMobileMenu()" class="flex items-center gap-1.5 text-sm font-semibold text-white/85 hover:text-white">
+                <span class="material-icons text-[17px]">person</span>
+                {{ lang.t('login') }}
+              </a>
+              <div class="flex items-center rounded-full border border-white/20 px-1 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  class="rounded-full px-2 py-1 transition"
+                  [class]="lang.lang() === 'en' ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white'"
+                  (click)="setLang('en')"
+                >EN</button>
+                <button
+                  type="button"
+                  class="rounded-full px-2 py-1 transition"
+                  [class]="lang.lang() === 'hi' ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white'"
+                  (click)="setLang('hi')"
+                >हि</button>
+              </div>
+            </div>
+
+            <a routerLink="/quote" [queryParams]="{ fresh: '1' }" (click)="closeMobileMenu()" class="quote-cta mb-3 w-full justify-center py-2.5">
+              <span class="material-icons text-[17px]">description</span>
+              {{ lang.t('quote_order') }}
             </a>
-          }
+          </div>
         </div>
       }
     </nav>
@@ -170,32 +224,32 @@ export class HeaderComponent implements OnInit, OnDestroy {
   protected theme = inject(ThemeService);
   protected lang  = inject(LanguageService);
   protected cart  = inject(CartService);
-  protected auth  = inject(AuthService);
   private router  = inject(Router);
 
   searchQuery    = '';
   isScrolled     = signal(false);
-  isMobile       = signal(false);
   mobileMenuOpen = signal(false);
+  moreOpen       = signal(false);
 
   readonly cartCount = this.cart.count;
 
   private navSub?: Subscription;
 
   constructor() {
-    // Browser-only: correct mobile layout after hydration (ngOnInit does not
-    // re-run for hydrated components, so resize alone would miss the initial state).
-    afterNextRender(() => this.updateMobileState());
+    // Browser-only: correct layout state after hydration (ngOnInit does not
+    // re-run for hydrated components, so resize alone would miss it).
+    afterNextRender(() => this.updateLayoutState());
   }
 
   readonly navItems: NavItem[] = [
-    { label: 'Manufacturers', key: 'manufacturers', link: '/manufacturers' },
-    { label: 'Inventory',     key: 'inventory',     link: '/inventory' },
-    { label: 'About',         key: 'about',         link: '/about' },
+    { labelKey: 'home',          icon: 'home',       link: '/',             exact: true },
+    { labelKey: 'manufacturers', icon: 'factory',    link: '/manufacturers' },
+    { labelKey: 'inventory',     icon: 'inventory_2', link: '/inventory' },
+    { labelKey: 'about',         icon: 'info',       link: '/about' },
   ];
 
   ngOnInit(): void {
-    this.updateMobileState();
+    this.updateLayoutState();
 
     this.navSub = this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
@@ -203,6 +257,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         const tree = this.router.parseUrl(e.urlAfterRedirects);
         this.searchQuery = tree.queryParams['q'] ?? '';
         this.closeMobileMenu();
+        this.closeMore();
       });
   }
 
@@ -210,17 +265,24 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('window:scroll') onScroll(): void { this.isScrolled.set(window.scrollY > 60); }
 
-  @HostListener('window:resize') onResize(): void { this.updateMobileState(); }
+  @HostListener('window:resize') onResize(): void { this.updateLayoutState(); }
 
-  private updateMobileState(): void {
+  /** Close dropdowns when clicking outside the More menu. */
+  @HostListener('document:click') onDocumentClick(): void { this.closeMore(); }
+
+  @HostListener('document:keydown.escape') onEscape(): void {
+    this.closeMore();
+    this.closeMobileMenu();
+  }
+
+  private updateLayoutState(): void {
     // SSR guard: window is undefined during server rendering
     if (typeof window === 'undefined') return;
-    // Must match the CSS breakpoints: desktop nav is `md:flex` (≥768) and the
-    // hamburger is `md:hidden` (hidden ≥768). Using 1024 here left the 768–1023
-    // tablet range with NO menu at all.
-    this.isMobile.set(window.innerWidth < 768);
-    if (!this.isMobile()) {
+    // Must match the CSS breakpoint: desktop nav is `lg:flex` (>=1024) and the
+    // hamburger is `lg:hidden` (hidden >=1024).
+    if (window.innerWidth >= 1024) {
       this.mobileMenuOpen.set(false);
+      this.moreOpen.set(false);
     }
   }
 
@@ -232,6 +294,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   setLang(l: 'en' | 'hi'): void { this.lang.setLanguage(l); }
-  toggleMobileMenu(): void { this.mobileMenuOpen.set(!this.mobileMenuOpen()); }
+  toggleMobileMenu(): void { this.mobileMenuOpen.set(!this.mobileMenuOpen()); this.closeMore(); }
   closeMobileMenu(): void { this.mobileMenuOpen.set(false); }
+  toggleMore(): void { this.moreOpen.set(!this.moreOpen()); }
+  closeMore(): void { this.moreOpen.set(false); }
 }

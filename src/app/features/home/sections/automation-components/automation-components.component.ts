@@ -55,7 +55,7 @@ interface CategoryRow {
       <h2 class="section-title mb-0">{{ sectionTitle() }}</h2>
       <a routerLink="/inventory"
          [queryParams]="{ category: sectionTitle() }"
-         class="text-xs font-semibold text-brand-blue dark:text-brand-yellow hover:underline flex items-center gap-1">
+         class="flex items-center gap-1 text-xs font-semibold text-zoeing-primary hover:underline dark:text-zoeing-accent-light">
         View All <span class="material-icons text-sm">arrow_forward</span>
       </a>
     </div>
@@ -64,10 +64,10 @@ interface CategoryRow {
       <div class="space-y-6">
         @for (i of skeletons; track i) {
           <div class="flex gap-4">
-            <div class="w-44 shrink-0 h-52 rounded-xl bg-gray-200 dark:bg-gray-700 animate-pulse"></div>
+            <div class="w-44 shrink-0 h-52 rounded-xl bg-[var(--surface-3)] animate-pulse"></div>
             <div class="flex-1 flex gap-3 overflow-hidden">
               @for (j of cardSkeletons; track j) {
-                <div class="shrink-0 w-40 h-52 rounded-lg bg-gray-100 dark:bg-gray-800 animate-pulse"></div>
+                <div class="shrink-0 w-40 h-52 rounded-lg bg-[var(--surface-2)] animate-pulse"></div>
               }
             </div>
           </div>
@@ -75,7 +75,7 @@ interface CategoryRow {
       </div>
 
     } @else if (rows().length === 0) {
-      <div class="flex items-center justify-center h-40 text-gray-400 text-sm">No categories available</div>
+      <div class="flex items-center justify-center h-40 text-sm text-[var(--text-faint)]">No categories available</div>
 
     } @else {
       <div class="space-y-6">
@@ -100,8 +100,8 @@ interface CategoryRow {
                   </div>
                   <a routerLink="/inventory"
                      class="block text-center text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
-                     [class]="row.textClass === 'text-zinc-900'
-                       ? 'bg-zinc-900 text-white hover:bg-zinc-800'
+                     [class]="row.textClass === 'text-zoeing-primary-dark'
+                       ? 'bg-zoeing-primary-dark text-white hover:bg-zoeing-primary'
                        : 'bg-white/20 text-white hover:bg-white/30'">
                     View More
                   </a>
@@ -140,28 +140,28 @@ interface CategoryRow {
         <!-- ── Load More / Show Less ── -->
         @if (rows().length > initialCount) {
           <div class="flex items-center gap-4 pt-2">
-            <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex-1 h-px bg-[var(--surface-3)]"></div>
             @if (!allVisible()) {
               <button
-                class="flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-brand-blue text-brand-blue dark:border-brand-yellow dark:text-brand-yellow font-semibold text-sm hover:bg-brand-blue hover:text-white dark:hover:bg-brand-yellow dark:hover:text-zinc-900 transition-all"
+                class="flex items-center gap-2 rounded-full border-2 border-zoeing-primary px-6 py-2.5 text-sm font-semibold text-zoeing-primary transition-all hover:bg-zoeing-primary hover:text-white dark:border-zoeing-accent-light dark:text-zoeing-accent-light dark:hover:bg-zoeing-accent-light dark:hover:text-zoeing-primary-dark"
                 (click)="loadMore()"
               >
                 <span class="material-icons text-base">expand_more</span>
                 Load More
-                <span class="bg-brand-blue/10 dark:bg-brand-yellow/20 text-[11px] font-bold px-2 py-0.5 rounded-full">
+                <span class="bg-zoeing-primary/10 dark:bg-zoeing-accent/20 text-[11px] font-bold px-2 py-0.5 rounded-full">
                   {{ rows().length - visibleCount() }} more
                 </span>
               </button>
             } @else {
               <button
-                class="flex items-center gap-2 px-6 py-2.5 rounded-full border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 font-semibold text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
+                class="flex items-center gap-2 rounded-full border border-[var(--border)] px-6 py-2.5 text-sm font-semibold text-[var(--text-muted)] transition-all hover:bg-[var(--surface-3)]"
                 (click)="showLess()"
               >
                 <span class="material-icons text-base">expand_less</span>
                 Show Less
               </button>
             }
-            <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex-1 h-px bg-[var(--surface-3)]"></div>
           </div>
         }
 
@@ -171,20 +171,20 @@ interface CategoryRow {
 
   <!-- ── Mini product card template ── -->
   <ng-template #card let-item>
-    <div class="shrink-0 w-40 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden cursor-pointer hover:shadow-lg hover:border-brand-blue/50 dark:hover:border-brand-yellow/50 transition-all"
+    <div class="flex w-40 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-card)] transition-all hover:border-zoeing-steel/50 hover:shadow-md"
          (click)="goToDetail(item)">
 
-      <div class="h-20 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
+      <div class="h-20 bg-[var(--surface-2)] flex items-center justify-center overflow-hidden shrink-0">
         @if (item.image) {
           <img [src]="item.image" [alt]="item.name" class="h-full w-full object-contain p-2" loading="lazy" />
         } @else {
-          <span class="material-icons text-3xl text-gray-300 dark:text-gray-600">precision_manufacturing</span>
+          <span class="material-icons text-3xl text-[var(--text-faint)]">precision_manufacturing</span>
         }
       </div>
 
       <div class="flex flex-col flex-1 p-2.5 gap-1">
-        <p class="text-[9px] font-mono text-gray-400 dark:text-gray-500 truncate">{{ item.product_code }}</p>
-        <p class="text-[11px] font-semibold text-gray-800 dark:text-gray-100 leading-snug line-clamp-2 flex-1">
+        <p class="text-[9px] font-mono text-[var(--text-faint)] truncate">{{ item.product_code }}</p>
+        <p class="text-[11px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 flex-1">
           {{ item.name || item.product_code }}
         </p>
 
@@ -194,10 +194,10 @@ interface CategoryRow {
               {{ item.price | inrCurrency }}
             </span>
           } @else {
-            <span class="text-[10px] text-gray-400 italic">POA</span>
+            <span class="text-[10px] italic text-[var(--text-faint)]">POA</span>
           }
           <span class="w-1.5 h-1.5 rounded-full shrink-0"
-                [class]="(item.count ?? 0) > 0 ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'">
+                [class]="(item.count ?? 0) > 0 ? 'bg-zoeing-success' : 'bg-[var(--text-faint)]'">
           </span>
         </div>
 
@@ -206,7 +206,7 @@ interface CategoryRow {
             <button
               class="w-full py-1.5 rounded text-[11px] font-semibold transition-colors flex items-center justify-center gap-1"
               [class]="isAdded(item.id)
-                ? 'bg-green-600 text-white'
+                ? 'bg-zoeing-success text-white'
                 : 'bg-zoeing-primary hover:bg-zoeing-primary-light text-white'"
               (click)="addToCart(item)"
             >
@@ -215,7 +215,7 @@ interface CategoryRow {
             </button>
           } @else {
             <button
-              class="w-full py-1.5 rounded text-[11px] font-semibold bg-brand-blue hover:bg-brand-blue/90 text-white transition-colors flex items-center justify-center gap-1"
+              class="w-full py-1.5 rounded text-[11px] font-semibold bg-zoeing-primary hover:bg-zoeing-primary-light text-white transition-colors flex items-center justify-center gap-1"
               (click)="requestByMail(item)"
             >
               <span class="material-icons text-[13px]">add_shopping_cart</span>
@@ -267,14 +267,14 @@ export class AutomationComponentsComponent implements OnInit {
   ];
 
   private readonly promoThemes: { bg: string; textClass: string }[] = [
-    { bg: 'linear-gradient(160deg,#f59e0b 0%,#d97706 100%)', textClass: 'text-zinc-900' },
-    { bg: 'linear-gradient(160deg,#1d4ed8 0%,#1e3a8a 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#7c3aed 0%,#5b21b6 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#059669 0%,#065f46 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#dc2626 0%,#991b1b 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#0891b2 0%,#155e75 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#ea580c 0%,#9a3412 100%)', textClass: 'text-white' },
-    { bg: 'linear-gradient(160deg,#0f766e 0%,#134e4a 100%)', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-secondary-light), var(--zoeing-secondary))', textClass: 'text-zoeing-primary-dark' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-navy-light), var(--zoeing-navy-dark))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-steel), var(--zoeing-navy-dark))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-success), var(--zoeing-navy-dark))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-danger), var(--zoeing-navy-dark))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-navy-light), var(--zoeing-navy))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-secondary), var(--zoeing-secondary-dark))', textClass: 'text-white' },
+    { bg: 'linear-gradient(160deg, var(--zoeing-navy), var(--zoeing-navy-dark))', textClass: 'text-white' },
   ];
 
   private readonly taglines: [string, string][] = [

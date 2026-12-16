@@ -16,51 +16,52 @@ import { LayoutWrapperComponent } from '../../shared/components/layouts/layout-w
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
   <app-layout-wrapper layoutType="full">
-    <div class="flex flex-col h-screen bg-gray-50 dark:bg-gray-950">
+    <div class="flex min-h-screen flex-col bg-[var(--surface-base)]">
 
-      <!-- TECHNICAL HEADER -->
-      <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-6 sticky top-0 z-10">
-        <div class="max-w-screen-2xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <!-- PAGE HEADER -->
+      <header class="border-b border-[var(--border)] bg-[var(--surface-card)]">
+        <div class="shell flex flex-col gap-4 py-6 md:flex-row md:items-end md:justify-between">
 
-          <div class="space-y-2">
+          <div>
             <!-- Breadcrumb -->
-            @if (filter().category) {
-              <nav class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                <span>Products</span>
+            <nav class="mb-2 flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-faint)]" aria-label="Breadcrumb">
+              <a routerLink="/inventory" class="transition-colors hover:text-zoeing-primary">Products</a>
+              @if (filter().category) {
                 <span class="material-icons text-[12px]">chevron_right</span>
                 <span>{{ filter().category }}</span>
-                @if (filter().subCategory) {
-                  <span class="material-icons text-[12px]">chevron_right</span>
-                  <span class="text-gray-600 dark:text-gray-300">{{ filter().subCategory }}</span>
-                }
-              </nav>
-            }
-            <div class="flex items-baseline gap-3">
-              <h1 class="text-3xl font-display font-black text-zoeing-navy dark:text-white tracking-tight uppercase">
-                {{ heading() }}
-              </h1>
-              <span class="font-mono text-xs text-gray-500 dark:text-gray-400">
-                {{ productCount() }}
-              </span>
-            </div>
+              }
+              @if (filter().subCategory) {
+                <span class="material-icons text-[12px]">chevron_right</span>
+                <span class="text-[var(--text-secondary)]">{{ filter().subCategory }}</span>
+              }
+            </nav>
+            <h1 class="page-title">{{ heading() }}</h1>
+            <p class="page-lead">
+              {{ materialsMode() ? materials().length : products().length }} components matched. Open a card for specifications, stock and pricing.
+            </p>
           </div>
 
-          <div class="flex items-center gap-4">
-             <div class="px-3 py-1 rounded-full bg-zoeing-gold/10 text-zoeing-gold text-[10px] font-bold uppercase tracking-widest border border-zoeing-gold/20">
-               Industrial Grade
-             </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="chip chip-accent">
+              <span class="material-icons text-[13px]">verified</span>
+              Industrial grade
+            </span>
+            <a routerLink="/inventory" class="chip transition-colors hover:border-zoeing-primary hover:text-zoeing-primary">
+              <span class="material-icons text-[13px]">tune</span>
+              Refine filters
+            </a>
           </div>
         </div>
       </header>
 
-      <!-- GALLERY VIEWPORT -->
-      <main class="flex-1 overflow-y-auto p-6 lg:p-12">
-        <div class="max-w-screen-2xl mx-auto">
+      <!-- GALLERY -->
+      <main class="shell flex-1 py-6 lg:py-8">
+        <div>
 
           @if (loading()) {
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
               @for (_ of skeletons; track $index) {
-                <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 animate-pulse h-72"></div>
+                <div class="h-64 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--surface-3)]"></div>
               }
             </div>
           } @else {
@@ -68,13 +69,14 @@ import { LayoutWrapperComponent } from '../../shared/components/layouts/layout-w
             <!-- Materials Gallery (High Density) -->
             @if (materialsMode()) {
               @if (materials().length === 0) {
-                <div class="rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-20 text-center text-gray-500 dark:text-gray-400">
-                  <span class="material-icons text-6xl mb-4 block">inventory_2</span>
-                  <p class="text-lg font-medium">No materials found for <strong class="text-zoeing-navy dark:text-white">{{ filter().subCategory }}</strong>.</p>
-                  <a routerLink="/inventory" class="mt-6 inline-block px-6 py-2 bg-zoeing-navy text-white rounded-lg text-sm font-bold hover:bg-zoeing-navy-light transition-colors">Browse All Inventory</a>
+                <div class="empty-state">
+                  <span class="material-icons text-5xl text-[var(--text-faint)]">inventory_2</span>
+                  <p class="text-lg font-semibold text-[var(--text-primary)]">No materials found</p>
+                  <p class="text-sm">Nothing matches <strong class="text-[var(--text-primary)]">{{ filter().subCategory }}</strong> in this catalogue.</p>
+                  <a routerLink="/inventory" class="btn-primary mt-4">Browse all inventory</a>
                 </div>
               } @else {
-                <div class="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   @for (item of materials(); track item.id) {
                     <app-material-card [mat]="item" />
                   }
@@ -84,13 +86,14 @@ import { LayoutWrapperComponent } from '../../shared/components/layouts/layout-w
             <!-- Products Gallery (Catalog Mode) -->
             } @else {
               @if (products().length === 0) {
-                <div class="rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-20 text-center text-gray-500 dark:text-gray-400">
-                  <span class="material-icons text-6xl mb-4 block">search_off</span>
-                  <p class="text-lg font-medium">No products found for the selected filters.</p>
-                  <a routerLink="/inventory" class="mt-6 inline-block px-6 py-2 bg-zoeing-navy text-white rounded-lg text-sm font-bold hover:bg-zoeing-navy-light transition-colors">Return to Inventory</a>
+                <div class="empty-state">
+                  <span class="material-icons text-5xl text-[var(--text-faint)]">search_off</span>
+                  <p class="text-lg font-semibold text-[var(--text-primary)]">No products found</p>
+                  <p class="text-sm">Change the filters or return to the full inventory.</p>
+                  <a routerLink="/inventory" class="btn-primary mt-4">Return to inventory</a>
                 </div>
               } @else {
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                   @for (item of products(); track item.id) {
                     <app-product-card [product]="item" />
                   }

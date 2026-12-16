@@ -16,92 +16,90 @@ import { Product } from '../../../models/product.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, InrCurrencyPipe, LazyImageDirective],
   template: `
-    <div
-      class="product-card card flex flex-col rounded-lg overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 h-full"
+    <article
+      class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[var(--panel-radius)] border border-[var(--border)] bg-[var(--surface-card)] shadow-[var(--shadow-sm)] transition duration-200 hover:-translate-y-0.5 hover:border-zoeing-steel/50 hover:shadow-[var(--shadow-md)]"
       (click)="cardClicked.emit(product())"
     >
       <!-- Image -->
-      <div class="relative bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden"
-           style="height: 160px;">
+      <div class="relative flex items-center justify-center overflow-hidden bg-[var(--surface-2)]"
+           style="height: 168px;">
         <img
           appLazyImage
           [src]="product().image"
           [alt]="product().name"
-          class="object-contain max-h-full w-full p-3"
-          style="max-height: 140px;"
+          class="h-full w-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.04]"
         />
         @if (product().series === 'economy') {
-          <span class="absolute top-2 left-2 bg-zoeing-secondary text-zoeing-navy-dark text-[10px] font-bold px-1.5 py-0.5 rounded">
-            ECO
+          <span class="absolute left-2 top-2 rounded bg-zoeing-accent px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+            Eco
           </span>
         }
         @if (product().discountPercent) {
-          <span class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span class="absolute right-2 top-2 rounded bg-zoeing-danger px-1.5 py-0.5 text-[9px] font-bold text-white">
             -{{ product().discountPercent }}%
           </span>
         }
       </div>
 
       <!-- Content -->
-      <div class="flex flex-col flex-1 p-3 gap-1">
-        <!-- Brand -->
+      <div class="flex flex-1 flex-col gap-1.5 p-3.5">
         @if (product().brand) {
-          <p class="text-[10px] text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
+          <p class="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">
             {{ product().brand }}
           </p>
         }
 
-        <!-- Name -->
-        <p class="text-xs font-semibold text-gray-800 dark:text-gray-100 leading-snug line-clamp-2 flex-1">
+        <h3 class="line-clamp-2 flex-1 text-[14px] font-semibold leading-snug text-[var(--text-primary)]">
           {{ product().name }}
-        </p>
+        </h3>
 
-        <!-- Series label -->
         @if (product().series === 'economy') {
-          <p class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">Economy Series</p>
+          <p class="text-[10px] font-semibold text-zoeing-accent-dark dark:text-zoeing-accent-light">Economy Series</p>
         }
 
-        <!-- Price -->
-        <div class="mt-1 flex items-center justify-between gap-1">
-          <div>
+        <!-- Price + actions -->
+        <div class="mt-auto flex items-end justify-between gap-2 pt-1">
+          <div class="min-w-0">
             @if (product().originalPrice && product().originalPrice! > product().price) {
-              <p class="text-[10px] text-gray-400 line-through">
+              <p class="text-[10px] text-[var(--text-faint)] line-through">
                 {{ product().originalPrice | inrCurrency }}
               </p>
             }
-            <p class="text-sm font-bold text-zoeing-secondary dark:text-zoeing-secondary-light">
+            <p class="truncate font-display text-[17px] font-bold leading-tight text-zoeing-primary dark:text-zoeing-accent-light">
               {{ lang.t('price_from') }} {{ product().price | inrCurrency }}
             </p>
           </div>
 
-          <!-- Action buttons -->
-          <div class="flex gap-1">
-            <!-- Quote button -->
+          <div class="flex shrink-0 gap-1.5">
             <button
-              class="w-7 h-7 rounded-full bg-zoeing-primary hover:bg-zoeing-primary-light text-white flex items-center justify-center transition-colors shrink-0"
+              type="button"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-zoeing-steel/40 text-zoeing-primary transition-colors hover:bg-zoeing-primary hover:text-white dark:border-zoeing-accent/40 dark:text-zoeing-accent-light dark:hover:bg-zoeing-accent dark:hover:text-zoeing-primary-dark"
               (click)="onQuote($event)"
               [title]="lang.t('request_quote')"
+              [attr.aria-label]="lang.t('request_quote')"
             >
-              <span class="material-icons text-sm">description</span>
+              <span class="material-icons text-[17px]">description</span>
             </button>
 
-            <!-- Add to cart -->
             <button
-              class="w-7 h-7 rounded-full bg-zoeing-primary hover:bg-zoeing-primary-light text-white flex items-center justify-center transition-colors shrink-0"
+              type="button"
+              class="flex h-9 w-9 items-center justify-center rounded-lg bg-zoeing-accent text-white transition-colors hover:bg-zoeing-accent-dark"
               (click)="onAddToCart($event)"
               [title]="lang.t('add_to_cart')"
+              [attr.aria-label]="lang.t('add_to_cart')"
             >
-              <span class="material-icons text-sm">add</span>
+              <span class="material-icons text-[17px]">add</span>
             </button>
           </div>
         </div>
 
         <!-- Stock -->
-        <p class="text-[10px]" [class]="product().inStock ? 'text-green-600' : 'text-red-500'">
+        <p class="flex items-center gap-1.5 text-[11px] font-medium" [class]="product().inStock ? 'text-zoeing-success' : 'text-zoeing-danger'">
+          <span class="h-1.5 w-1.5 rounded-full" [class]="product().inStock ? 'bg-zoeing-success' : 'bg-zoeing-danger'"></span>
           {{ product().inStock ? lang.t('in_stock') : lang.t('out_of_stock') }}
         </p>
       </div>
-    </div>
+    </article>
   `,
 })
 export class ProductCardComponent {

@@ -25,78 +25,80 @@ const FLAT_PROMOS: Record<string, number> = {
   imports: [CommonModule, RouterModule, FormsModule, InrCurrencyPipe, LayoutWrapperComponent],
   template: `
   <app-layout-wrapper layoutType="full">
-    <div class="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
+    <div class="flex min-h-screen flex-col bg-[var(--surface-base)] lg:flex-row">
 
       <!-- MAIN CONTENT: THE ORDER REGISTRY -->
-      <main class="flex-1 overflow-y-auto p-6 lg:p-12">
-        <div class="max-w-6xl mx-auto">
+      <main class="flex-1 p-4 sm:p-6 lg:p-10">
+        <div class="mx-auto max-w-5xl">
 
           <!-- Header -->
-          <div class="flex items-center justify-between mb-8">
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border)] pb-4">
             <div>
-              <h1 class="text-3xl font-display font-black text-zoeing-navy dark:text-white uppercase tracking-tight">
-                Procurement Summary
-              </h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">
-                Order Registry: {{ cart.count() }} component{{ cart.count() !== 1 ? 's' : '' }} identified
+              <p class="page-eyebrow mb-1.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-zoeing-accent"></span>
+                Cart
+              </p>
+              <h1 class="page-title">Procurement summary</h1>
+              <p class="mt-1 text-[13px] text-[var(--text-muted)]">
+                {{ cart.count() }} component{{ cart.count() !== 1 ? 's' : '' }} in this request
               </p>
             </div>
             <a routerLink="/inventory"
-               class="flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-zoeing-navy dark:hover:text-zoeing-gold transition-colors">
-              <span class="material-icons text-sm">arrow_back</span>
-              Return to Inventory
+               class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-zoeing-primary hover:text-zoeing-primary">
+              <span class="material-icons text-[16px]">arrow_back</span>
+              Back to inventory
             </a>
           </div>
 
           @if (cart.isEmpty()) {
             <!-- Empty state -->
-            <div class="rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-24 text-center">
-              <span class="material-icons text-6xl text-gray-300 dark:text-gray-600 mb-4 block">shopping_cart</span>
-              <p class="text-lg font-medium text-gray-500 dark:text-gray-400 mb-6">Registry is currently empty.</p>
-              <a routerLink="/inventory"
-                 class="inline-flex items-center gap-2 px-6 py-3 bg-zoeing-navy text-white rounded-xl text-sm font-bold hover:bg-zoeing-navy-light transition-colors shadow-lg">
-                <span class="material-icons text-sm">storefront</span>
-                Begin Sourcing
+            <div class="empty-state">
+              <span class="material-icons text-5xl text-[var(--text-faint)]">shopping_cart</span>
+              <p class="text-lg font-semibold text-[var(--text-primary)]">Your cart is empty</p>
+              <p class="text-sm">Add components from the inventory or a manufacturer page.</p>
+              <a routerLink="/inventory" class="btn-primary mt-4">
+                <span class="material-icons text-[16px]">storefront</span>
+                Start sourcing
               </a>
             </div>
           } @else {
-            <!-- Technical Table -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+            <!-- Line items -->
+            <div class="panel overflow-hidden">
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
-                    <tr class="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
-                      <th class="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">Component</th>
-                      <th class="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 text-center">Quantity</th>
-                      <th class="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 text-right">Unit Price</th>
-                      <th class="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 text-right">Line Total</th>
-                      <th class="p-4"></th>
+                    <tr class="border-b border-[var(--border-light)] bg-[var(--surface-2)]">
+                      <th class="p-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-faint)] sm:p-4">Component</th>
+                      <th class="p-3 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-faint)] sm:p-4">Qty</th>
+                      <th class="p-3 text-right text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-faint)] sm:p-4">Unit price</th>
+                      <th class="p-3 text-right text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-faint)] sm:p-4">Line total</th>
+                      <th class="p-3 sm:p-4"></th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                  <tbody class="divide-y divide-[var(--border-light)]">
                     <!-- Material items -->
                     @for (item of cart.matItems(); track item.materialId) {
-                      <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                      <tr class="hover:bg-[var(--surface-2)] transition-colors">
                         <td class="p-4">
                           <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 shrink-0 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-700">
+                            <div class="w-12 h-12 shrink-0 bg-[var(--surface-2)] rounded-lg flex items-center justify-center overflow-hidden border border-[var(--border)]">
                               @if (item.material.image) {
                                 <img [src]="item.material.image" [alt]="item.material.name" class="w-full h-full object-contain p-1" />
                               } @else {
-                                <span class="material-icons text-2xl text-gray-300 dark:text-gray-600">image</span>
+                                <span class="material-icons text-2xl text-[var(--text-faint)]">image</span>
                               }
                             </div>
                             <div class="min-w-0">
-                              <p class="text-xs font-mono text-gray-400 dark:text-gray-500 uppercase mb-0.5">{{ item.material.product_code }}</p>
-                              <p class="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[200px]">{{ item.material.name }}</p>
+                              <p class="mb-0.5 font-mono text-xs uppercase text-[var(--text-faint)]">{{ item.material.product_code }}</p>
+                              <p class="max-w-[200px] truncate text-sm font-bold text-[var(--text-primary)]">{{ item.material.name }}</p>
                               <div class="flex items-center gap-1.5 mt-1">
                                 @if (item.material.industry) {
-                                  <span class="text-[9px] bg-zoeing-gold/10 text-zoeing-gold border border-zoeing-gold/20 rounded px-1.5 py-0.5 font-bold uppercase">
+                                  <span class="rounded border border-zoeing-accent/25 bg-zoeing-accent/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-zoeing-accent-dark dark:text-zoeing-accent-light">
                                     {{ item.material.industry }}
                                   </span>
                                 }
                                 @if (item.material.count === 0) {
-                                  <span class="text-[9px] bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded px-1.5 py-0.5 font-bold uppercase flex items-center gap-0.5">
+                                  <span class="flex items-center gap-0.5 rounded border border-[var(--border)] bg-[var(--surface-3)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--text-muted)]">
                                     <span class="material-icons text-[10px]">mail</span> Request by Mail
                                   </span>
                                 }
@@ -107,24 +109,24 @@ const FLAT_PROMOS: Record<string, number> = {
                         <td class="p-4 text-center">
                           <div class="flex items-center justify-center gap-2 font-mono">
                             <button (click)="cart.updateMaterialQty(item.materialId, item.qty - 1)" [disabled]="item.qty <= 1"
-                                    class="w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center text-gray-500 hover:text-zoeing-navy disabled:opacity-30 transition-colors">
+                                    class="w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-zoeing-primary dark:hover:text-zoeing-accent-light disabled:opacity-30 transition-colors">
                               <span class="material-icons text-xs">remove</span>
                             </button>
                             <span class="text-sm font-bold w-8 text-center">{{ item.qty }}</span>
                             <button (click)="cart.updateMaterialQty(item.materialId, item.qty + 1)"
-                                    class="w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center text-gray-500 hover:text-zoeing-navy transition-colors">
+                                    class="w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-zoeing-primary dark:hover:text-zoeing-accent-light transition-colors">
                               <span class="material-icons text-xs">add</span>
                             </button>
                           </div>
                         </td>
-                        <td class="p-4 text-right font-mono text-sm text-gray-600 dark:text-gray-300">
+                        <td class="p-4 text-right font-mono text-sm text-[var(--text-secondary)]">
                           @if (item.price > 0) {
                             {{ item.price | inrCurrency }}
                           } @else {
-                            <span class="text-amber-600 dark:text-amber-400 text-[10px] font-bold uppercase">Price on Request</span>
+                            <span class="text-[10px] font-bold uppercase text-zoeing-accent-dark dark:text-zoeing-accent-light">Price on Request</span>
                           }
                         </td>
-                        <td class="p-4 text-right font-mono text-sm font-bold text-zoeing-navy dark:text-white">
+                        <td class="p-4 text-right font-mono text-sm font-bold text-[var(--text-primary)]">
                           @if (item.price > 0) {
                             {{ item.price * item.qty | inrCurrency }}
                           } @else {
@@ -132,7 +134,7 @@ const FLAT_PROMOS: Record<string, number> = {
                           }
                         </td>
                         <td class="p-4 text-right">
-                          <button (click)="cart.removeMaterial(item.materialId)" class="text-gray-400 hover:text-red-500 transition-colors">
+                          <button (click)="cart.removeMaterial(item.materialId)" class="text-[var(--text-faint)] transition-colors hover:text-zoeing-danger">
                             <span class="material-icons text-sm">delete_outline</span>
                           </button>
                         </td>
@@ -140,39 +142,39 @@ const FLAT_PROMOS: Record<string, number> = {
                     }
                     <!-- Product items -->
                     @for (item of cart.items(); track item.productId) {
-                      <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                      <tr class="hover:bg-[var(--surface-2)] transition-colors">
                         <td class="p-4">
                           <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 shrink-0 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-700">
+                            <div class="w-12 h-12 shrink-0 bg-[var(--surface-2)] rounded-lg flex items-center justify-center overflow-hidden border border-[var(--border)]">
                               <img [src]="item.product.image" [alt]="item.product.name" class="w-full h-full object-contain p-1" />
                             </div>
                             <div class="min-w-0">
-                              <p class="text-xs font-mono text-gray-400 dark:text-gray-500 uppercase mb-0.5">{{ item.product.brand }}</p>
-                              <p class="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[200px]">{{ item.product.name }}</p>
+                              <p class="mb-0.5 font-mono text-xs uppercase text-[var(--text-faint)]">{{ item.product.brand }}</p>
+                              <p class="max-w-[200px] truncate text-sm font-bold text-[var(--text-primary)]">{{ item.product.name }}</p>
                             </div>
                           </div>
                         </td>
                         <td class="p-4 text-center">
                           <div class="flex items-center justify-center gap-2 font-mono">
                             <button (click)="cart.updateQty(item.productId, item.qty - 1)" [disabled]="item.qty <= 1"
-                                    class="w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center text-gray-500 hover:text-zoeing-navy disabled:opacity-30 transition-colors">
+                                    class="w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-zoeing-primary dark:hover:text-zoeing-accent-light disabled:opacity-30 transition-colors">
                               <span class="material-icons text-xs">remove</span>
                             </button>
                             <span class="text-sm font-bold w-8 text-center">{{ item.qty }}</span>
                             <button (click)="cart.updateQty(item.productId, item.qty + 1)"
-                                    class="w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center text-gray-500 hover:text-zoeing-navy transition-colors">
+                                    class="w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-zoeing-primary dark:hover:text-zoeing-accent-light transition-colors">
                               <span class="material-icons text-xs">add</span>
                             </button>
                           </div>
                         </td>
-                        <td class="p-4 text-right font-mono text-sm text-gray-600 dark:text-gray-300">
+                        <td class="p-4 text-right font-mono text-sm text-[var(--text-secondary)]">
                           {{ item.price | inrCurrency }}
                         </td>
-                        <td class="p-4 text-right font-mono text-sm font-bold text-zoeing-navy dark:text-white">
+                        <td class="p-4 text-right font-mono text-sm font-bold text-[var(--text-primary)]">
                           {{ item.price * item.qty | inrCurrency }}
                         </td>
                         <td class="p-4 text-right">
-                          <button (click)="cart.remove(item.productId)" class="text-gray-400 hover:text-red-500 transition-colors">
+                          <button (click)="cart.remove(item.productId)" class="text-[var(--text-faint)] transition-colors hover:text-zoeing-danger">
                             <span class="material-icons text-sm">delete_outline</span>
                           </button>
                         </td>
@@ -186,38 +188,38 @@ const FLAT_PROMOS: Record<string, number> = {
         </div>
       </main>
 
-      <!-- RIGHT PANE: FISCAL SUMMARY -->
-      <aside class="hidden lg:flex w-96 shrink-0 border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-8 flex-col sticky top-0 h-screen">
+      <!-- RIGHT PANE: FISCAL SUMMARY (desktop) -->
+      <aside class="hidden w-96 shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface-card)] p-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:p-8">
         <div class="flex flex-col h-full">
           <div class="mb-8">
-            <h2 class="text-lg font-bold text-zoeing-navy dark:text-white uppercase tracking-tight mb-4">Fiscal Summary</h2>
+            <h2 class="mb-4 text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">Fiscal Summary</h2>
             <div class="space-y-3">
               <!-- Promo Code -->
               <div class="space-y-2">
-                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Promo Code</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">Promo Code</p>
                 <div class="flex gap-2">
                   <input
                     type="text"
                     [(ngModel)]="promoInput"
                     placeholder="Enter code"
-                    class="flex-1 border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 outline-none focus:ring-1 focus:ring-zoeing-gold"
+                    class="field flex-1"
                     (keyup.enter)="applyPromo()"
                   />
                   <button
                     class="px-4 py-2 text-xs font-bold rounded-lg transition-colors"
                     [class]="promoApplied()
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                      : 'bg-zoeing-navy text-white hover:bg-zoeing-navy-light'"
+                      ? 'bg-zoeing-success/15 text-zoeing-success'
+                      : 'bg-zoeing-primary text-white hover:bg-zoeing-primary-light'"
                     (click)="applyPromo()"
                   >
                     {{ promoApplied() ? 'Applied' : 'Apply' }}
                   </button>
                 </div>
                 @if (promoError()) {
-                  <p class="text-[11px] text-red-500 mt-1">{{ promoError() }}</p>
+                  <p class="mt-1 text-[11px] text-zoeing-danger">{{ promoError() }}</p>
                 }
                 @if (promoApplied()) {
-                  <p class="text-[11px] text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
+                  <p class="mt-1 flex items-center gap-1 text-[11px] text-zoeing-success">
                     <span class="material-icons text-[13px]">check_circle</span>
                     {{ activePromo() }} applied — {{ promoLabel() }} off
                   </p>
@@ -231,31 +233,31 @@ const FLAT_PROMOS: Record<string, number> = {
           <!-- Calculation Block -->
           <div class="space-y-4">
             <div class="space-y-2">
-              <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 font-medium">
+              <div class="flex justify-between text-sm font-medium text-[var(--text-secondary)]">
                 <span>Subtotal</span>
                 <span class="font-mono">{{ subtotal() | inrCurrency }}</span>
               </div>
               @if (discount() > 0) {
-                <div class="flex justify-between text-sm text-green-600 dark:text-green-400 font-medium">
+                <div class="flex justify-between text-sm font-medium text-zoeing-success">
                   <span>Promo Discount</span>
                   <span class="font-mono">− {{ discount() | inrCurrency }}</span>
                 </div>
               }
-              <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 font-medium">
+              <div class="flex justify-between text-sm font-medium text-[var(--text-secondary)]">
                 <span>GST (18%)</span>
                 <span class="font-mono">{{ gst() | inrCurrency }}</span>
               </div>
             </div>
-            <div class="pt-4 border-t border-gray-200 dark:border-gray-800 flex justify-between items-baseline">
-              <span class="text-lg font-bold text-gray-900 dark:text-white uppercase tracking-tight">Grand Total</span>
-              <span class="text-3xl font-display font-black text-zoeing-secondary dark:text-zoeing-secondary-light font-mono">
+            <div class="flex items-baseline justify-between border-t border-[var(--border)] pt-4">
+              <span class="text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">Grand Total</span>
+              <span class="font-mono font-display text-3xl font-black text-zoeing-accent-dark dark:text-zoeing-accent-light">
                 {{ grandTotal() | inrCurrency }}
               </span>
             </div>
             @if (priceOnRequestCount() > 0) {
-              <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 flex items-start gap-2">
-                <span class="material-icons text-amber-600 text-sm shrink-0">warning</span>
-                <p class="text-[10px] text-amber-700 dark:text-amber-400 font-medium leading-relaxed">
+              <div class="notice notice-warn flex items-start gap-2">
+                <span class="material-icons shrink-0 text-sm">warning</span>
+                <p class="text-[10px] font-medium leading-relaxed">
                   {{ priceOnRequestCount() }} item{{ priceOnRequestCount() !== 1 ? 's' : '' }} marked "Price on Request" are excluded from the total calculations.
                 </p>
               </div>
@@ -265,22 +267,59 @@ const FLAT_PROMOS: Record<string, number> = {
           <!-- Actions -->
           <div class="mt-8 space-y-3">
             <button
-              class="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-zoeing-navy text-white font-bold text-sm hover:bg-zoeing-navy-light transition-all shadow-lg"
+              class="flex w-full items-center justify-center gap-2 rounded-lg bg-zoeing-accent py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(217,119,6,0.25)] transition hover:bg-zoeing-accent-dark"
               (click)="requestQuote()"
             >
               <span class="material-icons text-base">description</span>
-              Request Technical Quote
+              Request technical quote
             </button>
             <button
-              class="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] py-3 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-3)]"
               (click)="cart.clear()"
             >
               <span class="material-icons text-base">delete_sweep</span>
-              Clear Registry
+              Clear cart
             </button>
           </div>
         </div>
       </aside>
+
+      <!-- FISCAL SUMMARY (mobile) -->
+      @if (!cart.isEmpty()) {
+        <section class="border-t border-[var(--border)] bg-[var(--surface-card)] p-4 sm:p-6 lg:hidden">
+          <h2 class="text-sm font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">Summary</h2>
+          <dl class="mt-3 space-y-2 text-sm">
+            <div class="flex justify-between text-[var(--text-secondary)]">
+              <dt>Subtotal</dt><dd class="font-mono">{{ subtotal() | inrCurrency }}</dd>
+            </div>
+            @if (discount() > 0) {
+              <div class="flex justify-between text-zoeing-success">
+                <dt>Promo discount</dt><dd class="font-mono">− {{ discount() | inrCurrency }}</dd>
+              </div>
+            }
+            <div class="flex justify-between text-[var(--text-secondary)]">
+              <dt>GST (18%)</dt><dd class="font-mono">{{ gst() | inrCurrency }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-[var(--border)] pt-2">
+              <dt class="font-bold text-[var(--text-primary)]">Grand total</dt>
+              <dd class="font-display text-2xl font-bold text-zoeing-primary dark:text-zoeing-accent-light">{{ grandTotal() | inrCurrency }}</dd>
+            </div>
+          </dl>
+          @if (priceOnRequestCount() > 0) {
+            <p class="notice notice-warn mt-3">
+              <span class="material-icons text-[16px]">info</span>
+              {{ priceOnRequestCount() }} item{{ priceOnRequestCount() !== 1 ? 's' : '' }} marked "Price on Request" are not included in the total.
+            </p>
+          }
+          <button
+            class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-zoeing-accent py-3.5 text-sm font-bold text-white transition hover:bg-zoeing-accent-dark"
+            (click)="requestQuote()"
+          >
+            <span class="material-icons text-base">description</span>
+            Request technical quote
+          </button>
+        </section>
+      }
     </div>
   </app-layout-wrapper>
   `,

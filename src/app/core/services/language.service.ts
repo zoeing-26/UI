@@ -27,6 +27,12 @@ const EN: Record<string, string> = {
   promotion: 'Promotion',
   about: 'About',
   quote_order: 'Quote / Order',
+  home: 'Home',
+  manufacturers: 'Manufacturers',
+  inventory: 'Inventory',
+  more: 'More',
+  menu: 'Menu',
+  search: 'Search',
 
   // Categories
   search_by_category: 'Search by Category',
@@ -116,6 +122,12 @@ const HI: Record<string, string> = {
   promotion: 'प्रमोशन',
   about: 'के बारे में',
   quote_order: 'कोटेशन / ऑर्डर',
+  home: 'होम',
+  manufacturers: 'निर्माता',
+  inventory: 'इन्वेंटरी',
+  more: 'अधिक',
+  menu: 'मेनू',
+  search: 'खोजें',
 
   search_by_category: 'श्रेणी द्वारा खोजें',
   automation: 'ऑटोमेशन कॉम्पोनेंट',

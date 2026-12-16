@@ -79,7 +79,7 @@ function webglSupported(): boolean {
       <!-- Top row -->
       <div class="flex items-start justify-between">
         <span class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.22em] text-white/70">
-          <span class="h-1.5 w-1.5 bg-amber-400 shadow-[0_0_8px_rgba(251,146,60,0.9)]"></span>
+          <span class="h-1.5 w-1.5 bg-zoeing-accent-light shadow-[0_0_8px_rgba(251,146,60,0.9)]"></span>
           ZO-INDUSTRIAL · Flow control
         </span>
         <span class="font-mono text-[9px] uppercase tracking-[0.22em] text-white/40">PN-16</span>
@@ -93,7 +93,7 @@ function webglSupported(): boolean {
             <span class="font-mono text-[11px] font-semibold tracking-[0.14em] text-white/90">
               {{ categories().length }} CATEGORIES · {{ subCategories().length }} ASSEMBLIES
             </span>
-            <span class="font-mono text-[9px] uppercase tracking-[0.22em] text-amber-300/90">
+            <span class="font-mono text-[9px] uppercase tracking-[0.22em] text-zoeing-accent-light/90">
               {{ components().length }} components indexed
             </span>
           </div>

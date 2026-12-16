@@ -24,13 +24,13 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
     <button
       type="button"
       (click)="toggleOpen()"
-      class="w-full relative z-30 rounded-xl bg-gradient-to-r from-[#0b506d] via-brand-blue to-[#1f6d8e] px-4 py-3 flex items-center gap-2.5 text-white shadow-md transition-shadow"
-      [ngClass]="open() ? 'shadow-lg ring-1 ring-amber-400/60' : 'hover:shadow-lg'"
+      class="w-full relative z-30 rounded-xl bg-gradient-to-r from-zoeing-primary-dark via-zoeing-primary to-zoeing-primary-light px-4 py-3 flex items-center gap-2.5 text-white shadow-md transition-shadow"
+      [ngClass]="open() ? 'shadow-lg ring-1 ring-zoeing-accent/60' : 'hover:shadow-lg'"
       [attr.aria-expanded]="open()"
       aria-controls="category-browser-panel"
     >
       <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
-        <span class="material-icons text-[17px] text-amber-300">grid_view</span>
+        <span class="material-icons text-[17px] text-zoeing-accent-light">grid_view</span>
       </span>
       <span class="text-[13px] font-bold tracking-[0.06em]">{{ lang.t('search_by_category') }}</span>
       @if (!loading()) {
@@ -49,18 +49,18 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
         ? 'opacity-100 scale-y-100 visible pointer-events-auto lg:static lg:mt-0 max-lg:relative max-lg:top-0 max-lg:mt-2'
         : 'opacity-0 scale-y-95 invisible pointer-events-none'"
     >
-      <div class="max-h-[70vh] overflow-y-auto lg:max-h-[24rem] lg:overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xl lg:shadow-md ring-1 ring-amber-400/40 overflow-hidden">
+      <div class="max-h-[70vh] overflow-y-auto lg:max-h-[24rem] lg:overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface-card)] shadow-xl lg:shadow-md ring-1 ring-zoeing-accent/40 overflow-hidden">
 
     <!-- ── Mobile: touch-friendly accordion (hover columns don't work on touch) ── -->
     <div class="lg:hidden">
-        <ul class="divide-y divide-gray-100 dark:divide-gray-800">
+        <ul class="divide-y divide-[var(--border-light)]">
           @for (cat of categories(); track cat.name) {
             <li>
               <div class="flex items-center">
                 <button
                   type="button"
                   (click)="navigateToCategory(cat.name)"
-                  class="flex-1 min-h-[44px] px-4 py-2.5 text-left text-[13px] text-gray-700 dark:text-gray-200 active:bg-gray-100 dark:active:bg-gray-800"
+                  class="flex-1 min-h-[44px] px-4 py-2.5 text-left text-[13px] text-[var(--text-secondary)] active:bg-[var(--surface-3)]"
                 >
                   {{ cat.name }}
                 </button>
@@ -68,7 +68,7 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
                   <button
                     type="button"
                     (click)="toggleMobileCategory(cat.name)"
-                    class="w-11 h-11 flex items-center justify-center text-gray-400 shrink-0"
+                    class="w-11 h-11 flex items-center justify-center text-[var(--text-faint)] shrink-0"
                     [attr.aria-label]="'Show subcategories of ' + cat.name"
                   >
                     <span class="material-icons transition-transform" [class.rotate-180]="expandedCategory() === cat.name">expand_more</span>
@@ -76,16 +76,16 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
                 }
               </div>
               @if (expandedCategory() === cat.name) {
-                <ul class="pb-2 bg-gray-50 dark:bg-gray-800/40">
+                <ul class="pb-2 bg-[var(--surface-2)]">
                   @for (sub of cat.sub_category; track sub.name) {
                     <li>
                       <button
                         type="button"
                         (click)="navigateToSubCategory(cat.name, sub.name)"
-                        class="w-full min-h-[40px] px-6 py-2 text-left text-xs text-gray-600 dark:text-gray-300 active:bg-gray-100 dark:active:bg-gray-800 flex items-center justify-between"
+                        class="w-full min-h-[40px] px-6 py-2 text-left text-xs text-[var(--text-muted)] active:bg-[var(--surface-3)] flex items-center justify-between"
                       >
                         <span>{{ sub.name }}</span>
-                        <span class="font-mono text-[10px] text-gray-400">{{ sub.materials.length }}</span>
+                        <span class="font-mono text-[10px] text-[var(--text-faint)]">{{ sub.materials.length }}</span>
                       </button>
                     </li>
                   }
@@ -100,26 +100,26 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
     <div class="hidden lg:flex h-72" (mouseleave)="clearHovered()">
 
       <!-- ── Column 1: Categories ── -->
-      <div class="lg:w-40 shrink-0 border-b border-gray-100 dark:border-gray-800 lg:border-b-0 lg:border-r h-full overflow-y-auto">
+      <div class="lg:w-40 shrink-0 border-b border-[var(--border-light)] lg:border-b-0 lg:border-r h-full overflow-y-auto">
         @if (loading()) {
           <div class="p-4 text-center">
-            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-blue mx-auto"></div>
-            <p class="text-xs text-gray-500 mt-2">Loading…</p>
+            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-zoeing-primary mx-auto"></div>
+            <p class="text-xs text-[var(--text-muted)] mt-2">Loading…</p>
           </div>
         } @else {
-          <ul class="divide-y divide-gray-100 dark:divide-gray-800">
+          <ul class="divide-y divide-[var(--border-light)]">
             @for (cat of categories(); track cat.name; let ci = $index) {
               <li (mouseenter)="setHoveredCategory(cat.name)">
                 <button
                   class="w-full flex items-center gap-2 px-3 py-2 text-[13px] transition-colors text-left group"
                   [class]="hoveredCategory() === cat.name
-                    ? 'bg-brand-blue text-white font-semibold'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'"
+                    ? 'bg-zoeing-primary text-white font-semibold'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-3)]'"
                   (click)="navigateToCategory(cat.name)"
                 >
                   <span
                     class="material-icons text-[15px] shrink-0 transition-colors"
-                    [ngClass]="hoveredCategory() === cat.name ? 'text-amber-300' : 'text-slate-400 dark:text-slate-500'"
+                    [ngClass]="hoveredCategory() === cat.name ? 'text-zoeing-accent-light' : 'text-[var(--text-faint)]'"
                   >{{ getCategoryIcon(cat.name, ci) }}</span>
                   <span class="truncate leading-snug" [title]="cat.name">{{ cat.name }}</span>
                 </button>
@@ -130,36 +130,36 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
       </div>
 
       <!-- ── Column 2: Subcategories ── -->
-      <div class="hidden lg:flex lg:flex-col lg:w-40 shrink-0 border-r border-gray-100 dark:border-gray-800 h-full overflow-y-auto">
+      <div class="hidden lg:flex lg:flex-col lg:w-40 shrink-0 border-r border-[var(--border-light)] h-full overflow-y-auto">
         @if (hoveredSubCategories().length > 0) {
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 px-3 pt-2.5 pb-1 shrink-0">
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-faint)] px-3 pt-2.5 pb-1 shrink-0">
             {{ hoveredCategory() }}
           </p>
-          <ul class="divide-y divide-gray-50 dark:divide-gray-800 flex-1">
+          <ul class="divide-y divide-[var(--border-light)] flex-1">
             @for (group of hoveredSubCategories(); track group.name; let i = $index) {
               <li (mouseenter)="setHoveredSubCategory(group.name)">
                 <button
                   class="w-full flex items-center gap-2 px-3 py-2 text-left transition-colors group"
                   [class]="hoveredSubCategory() === group.name
-                    ? 'bg-gray-50 dark:bg-gray-800 text-brand-blue dark:text-brand-yellow font-medium'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'"
+                    ? 'bg-[var(--surface-3)] text-zoeing-primary dark:text-zoeing-accent-light font-medium'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-3)]'"
                   (click)="navigateToSubCategory(hoveredCategory()!, group.name)"
                 >
                   <span class="flex-1 text-[13px] truncate">{{ group.name }}</span>
-                  <span class="font-mono text-[10px] text-gray-400 dark:text-gray-500 shrink-0">{{ group.materials.length }}</span>
+                  <span class="font-mono text-[10px] text-[var(--text-faint)] shrink-0">{{ group.materials.length }}</span>
                 </button>
               </li>
             }
           </ul>
         } @else if (hoveredCategory()) {
           <div class="flex flex-1 flex-col justify-center gap-1.5 p-4">
-            <span class="h-px w-7 bg-amber-400/60"></span>
-            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400 dark:text-slate-600">No subcategories</p>
+            <span class="h-px w-7 bg-zoeing-accent/60"></span>
+            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--text-faint)]">No subcategories</p>
           </div>
         } @else {
           <div class="flex flex-1 flex-col justify-center gap-1.5 p-4">
-            <span class="h-px w-7 bg-amber-400/60"></span>
-            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-300 dark:text-slate-700">Hover a category</p>
+            <span class="h-px w-7 bg-zoeing-accent/60"></span>
+            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--text-faint)]">Hover a category</p>
           </div>
         }
       </div>
@@ -167,27 +167,27 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
       <!-- ── Column 3: Products ── -->
       <div class="hidden lg:flex lg:flex-col lg:flex-1 h-full overflow-hidden">
         @if (hoveredMaterials().length > 0) {
-          <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 px-3 pt-2.5 pb-1 shrink-0">
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-faint)] px-3 pt-2.5 pb-1 shrink-0">
             {{ hoveredSubCategory() }}
           </p>
-          <ul class="overflow-y-auto flex-1 divide-y divide-gray-50 dark:divide-gray-800">
+          <ul class="overflow-y-auto flex-1 divide-y divide-[var(--border-light)]">
             @for (item of hoveredMaterials(); track item.id) {
               <li>
                 <button
-                  class="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800 group transition-colors"
+                  class="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-[var(--surface-3)] group transition-colors"
                   (click)="navigateToMaterial(item)"
                 >
                   <!-- Stock dot -->
                   <span class="w-1.5 h-1.5 rounded-full shrink-0 mt-0.5"
-                    [class]="item.count > 0 ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'">
+                    [class]="item.count > 0 ? 'bg-zoeing-success' : 'bg-[var(--text-faint)]'">
                   </span>
 
                   <!-- Name + code -->
                   <div class="flex-1 min-w-0">
-                    <p class="text-[13px] text-gray-700 dark:text-gray-200 truncate group-hover:text-brand-blue dark:group-hover:text-brand-yellow leading-snug">
+                    <p class="text-[13px] text-[var(--text-secondary)] truncate group-hover:text-zoeing-primary dark:group-hover:text-zoeing-accent-light leading-snug">
                       {{ item.name || item.product_code }}
                     </p>
-                    <p class="text-[10px] text-gray-400 dark:text-gray-500 font-mono truncate">
+                    <p class="text-[10px] text-[var(--text-faint)] font-mono truncate">
                       {{ item.product_code }}
                     </p>
                   </div>
@@ -198,7 +198,7 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
                       {{ item.price | inrCurrency }}
                     </span>
                   } @else {
-                    <span class="text-[11px] text-gray-400 dark:text-gray-500 shrink-0 italic">POA</span>
+                    <span class="text-[11px] text-[var(--text-faint)] shrink-0 italic">POA</span>
                   }
                 </button>
               </li>
@@ -206,9 +206,9 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
           </ul>
 
           <!-- View all footer -->
-          <div class="px-3 py-2 border-t border-gray-100 dark:border-gray-800 shrink-0 bg-gray-50 dark:bg-gray-800/50">
+          <div class="px-3 py-2 border-t border-[var(--border-light)] shrink-0 bg-[var(--surface-2)]">
             <button
-              class="w-full text-[11px] font-semibold text-brand-blue dark:text-brand-yellow hover:underline flex items-center justify-center gap-1 transition-colors"
+              class="w-full text-[11px] font-semibold text-zoeing-primary dark:text-zoeing-accent-light hover:underline flex items-center justify-center gap-1 transition-colors"
               (click)="navigateToSubCategory(hoveredCategory()!, hoveredSubCategory()!)"
             >
               View all {{ hoveredMaterials().length }} products
@@ -218,13 +218,13 @@ import { ThreeSidebarComponent } from './three-sidebar/three-sidebar.component';
 
         } @else if (hoveredSubCategory()) {
           <div class="flex flex-1 flex-col justify-center gap-1.5 p-4">
-            <span class="h-px w-7 bg-amber-400/60"></span>
-            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400 dark:text-slate-600">No products found</p>
+            <span class="h-px w-7 bg-zoeing-accent/60"></span>
+            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--text-faint)]">No products found</p>
           </div>
         } @else {
           <div class="flex flex-1 flex-col justify-center gap-1.5 p-4">
-            <span class="h-px w-7 bg-amber-400/60"></span>
-            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-300 dark:text-slate-700">Hover a subcategory</p>
+            <span class="h-px w-7 bg-zoeing-accent/60"></span>
+            <p class="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--text-faint)]">Hover a subcategory</p>
           </div>
         }
       </div>

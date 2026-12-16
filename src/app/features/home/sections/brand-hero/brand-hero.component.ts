@@ -2,6 +2,7 @@ import {
   Component, ChangeDetectionStrategy, NgZone, inject, signal, OnInit, OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Subject, interval, takeUntil } from 'rxjs';
 import { SafeStorageService } from '../../../../core/services/safe-storage.service';
@@ -12,7 +13,7 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
   selector: 'app-brand-hero',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   template: `
   <div
     class="group relative isolate w-full overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,#082f45_0%,#0d4c6a_46%,#1f6d8e_100%)] shadow-[0_28px_80px_rgba(13,76,106,0.22)]"
@@ -49,7 +50,7 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
     <div class="absolute inset-0 flex flex-col justify-between p-5 md:p-8 lg:p-10">
       <div class="flex items-start justify-between gap-4">
         <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-sm shadow-[0_8px_20px_rgba(15,23,42,0.12)]">
-          <span class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_18px_rgba(251,146,60,0.9)]"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-zoeing-accent-light shadow-[0_0_18px_rgba(251,146,60,0.9)]"></span>
           Industrial procurement
         </div>
 
@@ -70,18 +71,18 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
         </p>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-[0_16px_30px_rgba(217,119,6,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_38px_rgba(217,119,6,0.42)]"
+          <a
+            routerLink="/quote"
+            class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-zoeing-accent-light to-zoeing-accent px-5 py-2.5 text-sm font-bold text-white shadow-[0_16px_30px_rgba(217,119,6,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_38px_rgba(217,119,6,0.42)]"
           >
             Request a quote
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            routerLink="/inventory"
             class="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition duration-200 hover:bg-white/10"
           >
             Explore categories
-          </button>
+          </a>
         </div>
       </div>
 
@@ -90,8 +91,8 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
           @for (clip of clips; track clip.label; let i = $index) {
             <button
               type="button"
-              class="rounded-full transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-slate-900"
-              [class]="i === currentIndex() ? 'h-2.5 w-8 bg-amber-400 shadow-[0_0_16px_rgba(251,146,60,0.8)]' : 'h-2.5 w-2.5 bg-white/45 hover:bg-white/80'"
+              class="rounded-full transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-zoeing-accent-light focus:ring-offset-2 focus:ring-offset-slate-900"
+              [class]="i === currentIndex() ? 'h-2.5 w-8 bg-zoeing-accent-light shadow-[0_0_16px_rgba(251,146,60,0.8)]' : 'h-2.5 w-2.5 bg-white/45 hover:bg-white/80'"
               [attr.aria-label]="'View ' + clip.label + ' slide'"
               [attr.aria-pressed]="i === currentIndex()"
               (click)="selectClip(i)"
@@ -150,6 +151,7 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.nextIndex.set(this.currentIndex());
+    if (!this.browser.inBrowser) return; // SSR: no autoplay timer or DOM work
     // SSR: autoplay timer + document access are browser-only.
     // A forever-rescheduling interval inside the zone keeps the app unstable
     // and blocks hydration (NG0506) — keep the TIMER outside the zone. Each
@@ -177,7 +179,7 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
 
   private activateVideo(index: number): void {
     this.stopTransition();
-    const incoming = document.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
+    const incoming = this.browser.doc?.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
     if (incoming) {
       incoming.currentTime = 0;
       incoming.load();
@@ -188,7 +190,7 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
       this.currentIndex.set(index);
       this.isTransitioning.set(false);
       this.nextIndex.set(index);
-      const active = document.querySelectorAll('video')[0] as HTMLVideoElement | undefined;
+      const active = this.browser.doc?.querySelectorAll('video')[0] as HTMLVideoElement | undefined;
       if (active) {
         active.currentTime = 0;
         active.load();
@@ -216,7 +218,7 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
     const next = index % this.clips.length;
     this.nextIndex.set(next);
     this.isTransitioning.set(true);
-    const incoming = document.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
+    const incoming = this.browser.doc?.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
     if (incoming) {
       incoming.src = this.clips[next].src as unknown as string;
       incoming.currentTime = 0;

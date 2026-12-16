@@ -9,13 +9,13 @@ import { LanguageService } from '../../core/services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule],
   template: `
-  <footer class="mt-10 border-t border-gray-200 dark:border-gray-700">
+  <footer class="mt-12 border-t border-[var(--border)] bg-[var(--surface-card)]">
 
     <!-- News Ticker -->
-    <div class="bg-zoeing-navy text-white overflow-hidden py-2 flex items-center gap-3">
-      <span class="shrink-0 bg-zoeing-gold text-zoeing-navy-dark text-[11px] font-bold px-3 py-1 ml-3">NEWS</span>
-      <div class="min-w-0 overflow-hidden flex-1">
-        <p class="animate-ticker text-sm whitespace-nowrap">
+    <div class="flex items-center gap-3 overflow-hidden bg-zoeing-primary py-2 text-white dark:bg-zoeing-primary-dark">
+      <span class="ml-3 shrink-0 rounded bg-zoeing-accent px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-zoeing-primary-dark">News</span>
+      <div class="min-w-0 flex-1 overflow-hidden">
+        <p class="animate-ticker whitespace-nowrap text-[13px] text-white/85">
           Instant quotes available — submit your BOM and get competitive pricing within 24 hours &nbsp;&nbsp;|&nbsp;&nbsp;
           Economy Series: Factory automation components at up to 50% below standard market price &nbsp;&nbsp;|&nbsp;&nbsp;
           Free 3D CAD downloads on select products — compatible with STEP, IGES, and DXF formats &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -25,79 +25,66 @@ import { LanguageService } from '../../core/services/language.service';
       </div>
     </div>
 
-    <!-- Payment Methods -->
-    <!--<div class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 py-5 px-4">
-      <div class="max-w-screen-xl mx-auto">
-        <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-          <span class="material-icons text-sm text-zoeing-navy">payment</span>
-          {{ lang.t('payment_methods') }}
-        </h3>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          @for (method of paymentMethods; track method.title) {
-            <div>
-              <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">{{ method.title }}</p>
-              <div class="flex flex-wrap gap-1.5">
-                @for (card of method.cards; track card) {
-                  <span class="text-[10px] border border-gray-200 dark:border-gray-600 px-2 py-1 rounded text-gray-600 dark:text-gray-300 font-medium">
-                    {{ card }}
-                  </span>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-    </div> -->
+    <!-- Links -->
+    <div class="shell grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
 
-    <!-- Main Footer Links -->
-    <div class="bg-gray-50 dark:bg-gray-900 py-8 px-4">
-      <div class="max-w-screen-xl mx-auto grid grid-cols-2 md:grid-cols-2 gap-8">
-        @for (col of footerColumns; track col.title) {
-          <div>
-            <h4 class="font-bold text-sm text-gray-800 dark:text-gray-100 mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
-              {{ col.title }}
-            </h4>
-            <ul class="space-y-2">
-              @for (link of col.links; track link.label) {
-                <li>
-                  <a
-                    [routerLink]="link.route ?? null"
-                    class="text-sm text-gray-500 dark:text-gray-400 hover:text-zoeing-navy dark:hover:text-zoeing-gold transition-colors flex items-center gap-1 cursor-pointer">
-                    @if (link.external) {
-                      <span class="material-icons text-xs">open_in_new</span>
-                    } @else {
-                      ›
-                    }
-                    {{ link.label }}
-                  </a>
-                </li>
-              }
-            </ul>
-          </div>
-        }
-      </div>
-
-      <div class="max-w-screen-xl mx-auto mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
+      <div>
+        <img
+          src="assets/ZO_Industrial_Engineering_Supplies_Transparent.svg"
+          alt="ZO-Industrial Engineering Supplies"
+          class="logo-auto h-10 w-auto"
+        />
+        <p class="mt-4 max-w-sm text-sm leading-6 text-[var(--text-muted)]">
+          Industrial products, components and engineering supplies for oil &amp; gas, cooling, CNC, water treatment and cement operations.
+        </p>
+        <div class="mt-5 flex items-center gap-2">
           @for (social of socials; track social.label) {
             <button
-              class="w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-110"
-              [style.background]="social.color"
+              type="button"
+              class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition hover:border-zoeing-primary hover:text-zoeing-primary dark:hover:border-zoeing-accent dark:hover:text-zoeing-accent-light"
               [title]="social.label"
+              [attr.aria-label]="social.label"
             >
-              <span class="material-icons text-white text-lg">{{ social.icon }}</span>
+              <span class="material-icons text-[18px]">{{ social.icon }}</span>
             </button>
           }
         </div>
+      </div>
 
-        <p class="text-xs text-gray-400 dark:text-gray-500 text-center">
-          © {{ year }} ZO-Industrial Engineering Supplies. All rights reserved.
-        </p>
-
-        <div class="text-xs text-gray-500 dark:text-gray-400 text-right">
-          <p class="font-semibold text-gray-700 dark:text-gray-200">ZO-Industrial Engineering Supplies — Contact</p>
-          <p>📞 1800-XXX-XXXX &nbsp;|&nbsp; ✉ support&#64;zoieng.com</p>
+      @for (col of footerColumns; track col.title) {
+        <div>
+          <h4 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--text-faint)]">{{ col.title }}</h4>
+          <ul class="mt-4 space-y-2.5">
+            @for (link of col.links; track link.label) {
+              <li>
+                <a
+                  [routerLink]="link.route ?? null"
+                  class="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-zoeing-primary dark:hover:text-zoeing-accent-light"
+                >
+                  @if (link.external) {
+                    <span class="material-icons text-[14px]">open_in_new</span>
+                  }
+                  {{ link.label }}
+                </a>
+              </li>
+            }
+          </ul>
         </div>
+      }
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-[var(--border)] bg-[var(--surface-2)]">
+      <div class="shell flex flex-col items-center justify-between gap-2 py-4 text-xs text-[var(--text-muted)] sm:flex-row">
+        <p>© {{ year }} ZO-Industrial Engineering Supplies. All rights reserved.</p>
+        <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <a href="tel:1800000000" class="inline-flex items-center gap-1.5 hover:text-zoeing-primary dark:hover:text-zoeing-accent-light">
+            <span class="material-icons text-[14px]">call</span> 1800-XXX-XXXX
+          </a>
+          <a href="mailto:support@zoieng.com" class="inline-flex items-center gap-1.5 hover:text-zoeing-primary dark:hover:text-zoeing-accent-light">
+            <span class="material-icons text-[14px]">mail</span> support&#64;zoieng.com
+          </a>
+        </p>
       </div>
     </div>
   </footer>

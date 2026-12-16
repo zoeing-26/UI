@@ -12,49 +12,47 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent],
   template: `
-  <div class="min-h-screen flex">
+  <div class="flex min-h-[70vh]">
 
     <!-- Left brand panel -->
-    <div class="hidden lg:flex w-[420px] shrink-0 flex-col justify-between
-                bg-zoeing-primary text-white px-10 py-12">
+    <div class="hidden w-[420px] shrink-0 flex-col justify-between bg-gradient-to-br from-zoeing-primary-dark via-zoeing-primary to-zoeing-primary-dark px-10 py-12 text-white lg:flex">
       <div>
-        <a routerLink="/" class="flex items-center gap-3 mb-12">
-          <app-logo [primaryColor]="'#ffffff'" size="md" class="h-12 w-auto max-w-[210px]"></app-logo>
+        <a routerLink="/" class="mb-12 flex items-center gap-3">
+          <app-logo [primaryColor]="'#ffffff'" size="md" class="logo-on-dark h-12 w-auto max-w-[210px]"></app-logo>
         </a>
-        <h1 class="font-display font-black text-4xl leading-tight mb-4">
-          India's Industrial<br>B2B Marketplace
+        <h1 class="mb-4 font-display text-[2.35rem] font-bold leading-[1.1] tracking-[-0.03em]">
+          Industrial sourcing,<br>built for buyers
         </h1>
-        <p class="text-white/70 text-sm leading-relaxed mb-8">
-          Access 10 lakh+ factory automation components from 500+ global manufacturers. Instant quotes, competitive pricing, fast delivery.
+        <p class="mb-8 text-sm leading-6 text-white/70">
+          Industrial products and engineering supplies for oil &amp; gas, cooling, CNC, water treatment and cement operations. Quotes in 24 hours.
         </p>
         <ul class="space-y-3">
           @for (point of highlights; track point.icon) {
             <li class="flex items-center gap-3 text-sm text-white/80">
-              <span class="w-7 h-7 rounded-full bg-zoeing-accent/20 flex items-center justify-center shrink-0">
-                <span class="material-icons text-zoeing-accent text-sm">{{ point.icon }}</span>
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10">
+                <span class="material-icons text-[18px] text-zoeing-accent-light">{{ point.icon }}</span>
               </span>
               {{ point.text }}
             </li>
           }
         </ul>
       </div>
-      <p class="text-white/40 text-xs">&copy; 2025 ZO-Industrial Engineering Supplies</p>
+      <p class="text-xs text-white/40">&copy; {{ year }} ZO-Industrial Engineering Supplies</p>
     </div>
 
     <!-- Right form panel -->
-    <div class="flex-1 flex flex-col items-center justify-center bg-white dark:bg-gray-950
-                px-6 py-12">
+    <div class="flex flex-1 flex-col items-center justify-center bg-[var(--surface-card)] px-6 py-12">
 
       <!-- Mobile logo -->
-      <a routerLink="/" class="flex items-center gap-2 mb-8 lg:hidden">
-        <app-logo [primaryColor]="'#0b2e3b'" size="sm" class="h-10 w-auto max-w-[170px]"></app-logo>
+      <a routerLink="/" class="mb-8 flex items-center gap-2 lg:hidden">
+        <app-logo [primaryColor]="'#0b2e3b'" size="sm" class="logo-auto h-10 w-auto max-w-[170px]"></app-logo>
       </a>
 
       <div class="w-full max-w-sm">
-        <h2 class="font-display font-black text-3xl text-gray-900 dark:text-white mb-1">Sign in</h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8">
+        <h2 class="mb-1 font-display text-3xl font-bold text-[var(--text-primary)]">Sign in</h2>
+        <p class="mb-8 text-sm text-[var(--text-muted)]">
           New to ZO-Industrial?
-          <a routerLink="/register" class="text-zoeing-primary dark:text-zoeing-accent font-semibold hover:underline">
+          <a routerLink="/register" class="font-semibold text-zoeing-primary hover:underline dark:text-zoeing-accent-light">
             Create an account
           </a>
         </p>
@@ -63,33 +61,28 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
 
           <!-- Email -->
           <div>
-            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               Email address
             </label>
             <input
               type="email"
               formControlName="email"
               placeholder="you@company.com"
-              class="w-full border rounded-md px-4 py-2.5 text-sm bg-white dark:bg-gray-900
-                     text-gray-900 dark:text-white placeholder-gray-400
-                     focus:outline-none focus:ring-2 focus:ring-zoeing-primary/40 focus:border-zoeing-primary
-                     transition-colors"
-              [class.border-red-400]="fieldError('email')"
-              [class.border-gray-300]="!fieldError('email')"
-              [class.dark:border-gray-600]="!fieldError('email')"
+              class="field"
+              [class.is-invalid]="fieldError('email')"
             />
             @if (fieldError('email')) {
-              <p class="text-red-500 text-xs mt-1">Enter a valid email address.</p>
+              <p class="mt-1 text-xs text-zoeing-danger">Enter a valid email address.</p>
             }
           </div>
 
           <!-- Password -->
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+            <div class="mb-1.5 flex items-center justify-between">
+              <label class="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 Password
               </label>
-              <button type="button" class="text-xs text-zoeing-primary dark:text-zoeing-accent hover:underline">
+              <button type="button" class="text-xs font-semibold text-zoeing-primary hover:underline dark:text-zoeing-accent-light">
                 Forgot password?
               </button>
             </div>
@@ -98,34 +91,28 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
                 [type]="showPwd() ? 'text' : 'password'"
                 formControlName="password"
                 placeholder="Enter your password"
-                class="w-full border rounded-md px-4 py-2.5 pr-10 text-sm bg-white dark:bg-gray-900
-                       text-gray-900 dark:text-white placeholder-gray-400
-                       focus:outline-none focus:ring-2 focus:ring-zoeing-primary/40 focus:border-zoeing-primary
-                       transition-colors"
-                [class.border-red-400]="fieldError('password')"
-                [class.border-gray-300]="!fieldError('password')"
-                [class.dark:border-gray-600]="!fieldError('password')"
+                class="field pr-10"
+                [class.is-invalid]="fieldError('password')"
               />
               <button
                 type="button"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600
-                       dark:hover:text-gray-300"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] transition-colors hover:text-[var(--text-primary)]"
                 (click)="showPwd.set(!showPwd())"
+                aria-label="Show or hide password"
               >
                 <span class="material-icons text-lg">{{ showPwd() ? 'visibility_off' : 'visibility' }}</span>
               </button>
             </div>
             @if (fieldError('password')) {
-              <p class="text-red-500 text-xs mt-1">Password is required.</p>
+              <p class="mt-1 text-xs text-zoeing-danger">Password is required.</p>
             }
           </div>
 
           <!-- API error -->
           @if (error()) {
-            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800
-                        rounded-md px-4 py-3 flex items-center gap-2">
-              <span class="material-icons text-red-500 text-sm">error_outline</span>
-              <p class="text-red-600 dark:text-red-400 text-sm">{{ error() }}</p>
+            <div class="notice notice-error" role="alert">
+              <span class="material-icons text-[18px]">error_outline</span>
+              <p class="text-sm">{{ error() }}</p>
             </div>
           }
 
@@ -133,9 +120,7 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
           <button
             type="submit"
             [disabled]="loading()"
-            class="w-full bg-zoeing-primary hover:bg-zoeing-primary-light disabled:opacity-60
-                   disabled:cursor-not-allowed text-white font-bold py-2.5 rounded-md
-                   flex items-center justify-center gap-2 transition-colors text-sm"
+            class="btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
           >
             @if (loading()) {
               <span class="material-icons text-sm animate-spin">autorenew</span>
@@ -148,12 +133,12 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
 
         </form>
 
-        <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 text-center">
-          <p class="text-xs text-gray-400 dark:text-gray-500">
+        <div class="mt-8 border-t border-[var(--border)] pt-6 text-center">
+          <p class="text-xs text-[var(--text-faint)]">
             By signing in you agree to ZO-Industrial's
-            <a href="#" class="underline hover:text-zoeing-primary dark:hover:text-zoeing-accent">Terms of Service</a>
+            <a href="#" class="underline hover:text-zoeing-primary dark:hover:text-zoeing-accent-light">Terms of Service</a>
             and
-            <a href="#" class="underline hover:text-zoeing-primary dark:hover:text-zoeing-accent">Privacy Policy</a>.
+            <a href="#" class="underline hover:text-zoeing-primary dark:hover:text-zoeing-accent-light">Privacy Policy</a>.
           </p>
         </div>
       </div>
@@ -167,6 +152,7 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
 
+  readonly year = new Date().getFullYear();
   loading = signal(false);
   error = signal('');
   showPwd = signal(false);

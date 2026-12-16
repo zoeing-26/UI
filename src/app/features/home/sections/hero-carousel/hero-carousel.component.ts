@@ -32,7 +32,7 @@ interface Slide {
   imports: [CommonModule, InrCurrencyPipe],
   template: `
   <div
-    class="relative overflow-hidden w-full aspect-video bg-gray-100 dark:bg-gray-800"
+    class="relative overflow-hidden w-full aspect-video bg-[var(--surface-2)]"
     role="region"
     aria-roledescription="carousel"
     aria-label="Featured products"
@@ -55,7 +55,7 @@ interface Slide {
         <!-- Badge (e.g. "Save 40%") -->
         @if (slide.badge) {
           <div class="absolute top-1/2 right-10 w-20 h-20 rounded-full flex flex-col items-center justify-center text-center text-[10px] font-bold leading-tight z-20"
-               [style.background]="slide.badgeColor ?? '#dc2626'"
+               [style.background]="slide.badgeColor ?? 'var(--zoeing-danger)'"
                style="color: white;">
             {{ slide.badge }}
           </div>
@@ -156,7 +156,7 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
       image: '/assets/images/mech%20fastnening.png',
       bgColor: 'transparent',
       badge: 'NEW\nPRODUCT',
-      badgeColor: '#dc2626',
+      badgeColor: 'var(--zoeing-danger)',
       eyebrow: '',
       title: '',
       titleColor: '#000000',
