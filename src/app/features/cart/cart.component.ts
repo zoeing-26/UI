@@ -23,12 +23,19 @@ const FLAT_PROMOS: Record<string, number> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule, FormsModule, InrCurrencyPipe, LayoutWrapperComponent],
+  styles: [
+    `@media (min-width: 1024px) {
+      :host { display: flex; flex: 1 1 0; min-height: 0; }
+      :host ::ng-deep app-layout-wrapper { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; width: 100%; }
+      :host ::ng-deep app-layout-wrapper > div { flex: 1 1 0; min-height: 0; }
+    }`,
+  ],
   template: `
   <app-layout-wrapper layoutType="full">
-    <div class="flex min-h-screen flex-col bg-[var(--surface-base)] lg:flex-row">
+    <div class="flex min-h-0 flex-1 flex-col bg-[var(--surface-base)] lg:h-full lg:flex-row">
 
       <!-- MAIN CONTENT: THE ORDER REGISTRY -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-10">
+      <main class="min-h-0 flex-1 p-4 sm:p-6 lg:overflow-y-auto lg:p-10">
         <div class="mx-auto max-w-5xl">
 
           <!-- Header -->
@@ -189,7 +196,7 @@ const FLAT_PROMOS: Record<string, number> = {
       </main>
 
       <!-- RIGHT PANE: FISCAL SUMMARY (desktop) -->
-      <aside class="hidden w-96 shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface-card)] p-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:p-8">
+      <aside class="hidden w-96 shrink-0 flex-col overflow-y-auto border-l border-[var(--border)] bg-[var(--surface-card)] p-6 lg:flex lg:h-full lg:p-8">
         <div class="flex flex-col h-full">
           <div class="mb-8">
             <h2 class="mb-4 text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">Fiscal Summary</h2>

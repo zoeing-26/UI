@@ -1,4 +1,6 @@
-import { Component, inject } from '@angular/core';
+import {
+  AfterViewChecked, Component, ElementRef, ViewChild, inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { RagService } from './rag.service';
@@ -10,12 +12,16 @@ import { RagService } from './rag.service';
   templateUrl: './rag-chat.component.html',
   styleUrl: './rag-chat.component.scss',
 })
-export class RagChatComponent {
+export class RagChatComponent implements AfterViewChecked {
   private rag = inject(RagService);
+
+  @ViewChild('messagesEl') private messagesEl?: ElementRef<HTMLElement>;
 
   question = '';
   readonly loading = this.rag.loading;
   readonly messages = this.rag.messages;
+
+  private lastScrollKey = '';
 
   suggestions = [
     'Which oil chiller models do you have?',
@@ -29,5 +35,15 @@ export class RagChatComponent {
 
     this.question = '';
     this.rag.send(q);
+  }
+
+  ngAfterViewChecked(): void {
+    const el = this.messagesEl?.nativeElement;
+    if (!el) return;
+    const key = `${this.messages().length}:${this.loading()}`;
+    if (key !== this.lastScrollKey) {
+      this.lastScrollKey = key;
+      el.scrollTop = el.scrollHeight;
+    }
   }
 }

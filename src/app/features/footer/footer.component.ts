@@ -9,7 +9,7 @@ import { LanguageService } from '../../core/services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule],
   template: `
-  <footer class="mt-12 border-t border-[var(--border)] bg-[var(--surface-card)]">
+  <footer class="border-t border-[var(--border)] bg-[var(--surface-card)]">
 
     <!-- News Ticker -->
     <div class="flex items-center gap-3 overflow-hidden bg-zoeing-primary py-2 text-white dark:bg-zoeing-primary-dark">

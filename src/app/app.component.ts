@@ -5,6 +5,7 @@ import { RouterOutlet, Router, NavigationStart, NavigationEnd } from '@angular/r
 import { HeaderComponent } from './features/header/header.component';
 import { FooterComponent } from './features/footer/footer.component';
 import { BrandLoaderComponent } from './shared/components/brand-loader/brand-loader.component';
+import { AssistantWidgetComponent } from './rag/assistant-widget.component';
 import { SafeStorageService } from './core/services/safe-storage.service';
 
 /** Minimum time the splash stays up per screen (brand beat). */
@@ -14,7 +15,7 @@ const SPLASH_MIN_MS = 450;
   selector: 'app-root',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, BrandLoaderComponent],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, BrandLoaderComponent, AssistantWidgetComponent],
   template: `
     @if (splash()) {
       <app-brand-loader [active]="splash()" />
@@ -22,6 +23,7 @@ const SPLASH_MIN_MS = 450;
     <app-header />
     <router-outlet />
     <app-footer />
+    <app-assistant-widget />
   `,
 })
 export class AppComponent implements OnDestroy {

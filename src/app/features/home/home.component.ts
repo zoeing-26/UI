@@ -83,10 +83,6 @@ import { CartService } from '../../core/services/cart.service';
     </svg>
   </button>
 
-  <button class="fab fab-chat" style="bottom: 5.5rem;" title="Chat Now">
-    <span class="material-icons">chat</span>
-  </button>
-
   <button
     class="back-to-top"
     [class.visible]="showBackToTop()"

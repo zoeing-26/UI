@@ -1,10 +1,9 @@
 import {
-  Component, ChangeDetectionStrategy, NgZone, inject, signal, OnInit, OnDestroy,
+  Component, ChangeDetectionStrategy, NgZone, ElementRef, ViewChild, inject, signal, OnInit, OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { Subject, interval, takeUntil } from 'rxjs';
 import { SafeStorageService } from '../../../../core/services/safe-storage.service';
 
 interface VideoClip { src: SafeUrl; label: string; industry: string; }
@@ -18,29 +17,15 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
   <div
     class="group relative isolate w-full overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,#082f45_0%,#0d4c6a_46%,#1f6d8e_100%)] shadow-[0_28px_80px_rgba(13,76,106,0.22)]"
     style="height: min(68vh, 640px);"
-    (mouseenter)="pauseAutoplay()"
-    (mouseleave)="resumeAutoplay()"
   >
     <video
-      class="absolute inset-0 h-full w-full scale-[1.06] object-cover opacity-100 transition-opacity duration-500 ease-out saturate-[1.08] contrast-[1.04]"
+      #heroVideo
+      class="absolute inset-0 h-full w-full scale-[1.06] object-cover opacity-100 saturate-[1.08] contrast-[1.04]"
       [src]="clips[currentIndex()].src"
-      [style.opacity]="isTransitioning() ? '0' : '1'"
       [muted]="true"
-      autoplay
       playsinline
-      preload="auto"
+      preload="metadata"
       [attr.aria-label]="clips[currentIndex()].label"
-    ></video>
-
-    <video
-      class="absolute inset-0 h-full w-full scale-[1.06] object-cover opacity-0 transition-opacity duration-500 ease-out saturate-[1.08] contrast-[1.04]"
-      [src]="clips[nextIndex()].src"
-      [style.opacity]="isTransitioning() ? '1' : '0'"
-      [muted]="true"
-      autoplay
-      playsinline
-      preload="auto"
-      [attr.aria-label]="clips[nextIndex()].label"
     ></video>
 
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.26),transparent_28%)]"></div>
@@ -99,15 +84,8 @@ interface VideoClip { src: SafeUrl; label: string; industry: string; }
             ></button>
           }
         </div>
-
-        <div class="hidden items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/70 md:flex">
-          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(16,185,129,0.8)]"></span>
-          Auto-play
-        </div>
       </div>
     </div>
-
-    <!-- Autoplay progress bar removed per business request (screenshot circle). -->
   </div>
   `,
 })
@@ -115,13 +93,12 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   private browser = inject(SafeStorageService);
   private zone = inject(NgZone);
-  private destroy$ = new Subject<void>();
-  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
+
+  @ViewChild('heroVideo') private videoRef?: ElementRef<HTMLVideoElement>;
+
+  private playTimer: ReturnType<typeof setTimeout> | null = null;
 
   currentIndex = signal(0);
-  nextIndex = signal(0);
-  isTransitioning = signal(false);
-  private isPaused = signal(false);
 
   readonly videoList: string[] = [
     '/assets/videos/oil-gas-hero.mp4',
@@ -150,89 +127,55 @@ export class BrandHeroComponent implements OnInit, OnDestroy {
   }));
 
   ngOnInit(): void {
-    this.nextIndex.set(this.currentIndex());
-    if (!this.browser.inBrowser) return; // SSR: no autoplay timer or DOM work
-    // SSR: autoplay timer + document access are browser-only.
-    // A forever-rescheduling interval inside the zone keeps the app unstable
-    // and blocks hydration (NG0506) — keep the TIMER outside the zone. Each
-    // state write re-enters the zone: signal writes made outside it don't
-    // schedule change detection in zone.js apps.
-    this.zone.runOutsideAngular(() => {
-      interval(2000)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe(() => this.zone.run(() => this.goToNext()));
-    });
+    if (!this.browser.inBrowser) return;
+    this.playCurrent();
   }
 
   ngOnDestroy(): void {
-    this.stopTransition();
-    this.destroy$.next();
-    this.destroy$.complete();
+    this.stopPlayback();
   }
 
-  private stopTransition(): void {
-    if (this.transitionTimer) {
-      clearTimeout(this.transitionTimer);
-      this.transitionTimer = null;
+  private stopPlayback(): void {
+    if (this.playTimer) {
+      clearTimeout(this.playTimer);
+      this.playTimer = null;
+    }
+    const video = this.videoRef?.nativeElement as HTMLVideoElement | undefined;
+    if (video && typeof video.pause === 'function') {
+      video.pause();
     }
   }
 
-  private activateVideo(index: number): void {
-    this.stopTransition();
-    const incoming = this.browser.doc?.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
-    if (incoming) {
-      incoming.currentTime = 0;
-      incoming.load();
-      incoming.play().catch(() => undefined);
+  private playCurrent(): void {
+    if (!this.browser.inBrowser) return;
+    if (this.playTimer) {
+      clearTimeout(this.playTimer);
+      this.playTimer = null;
     }
-
-    this.transitionTimer = setTimeout(() => {
-      this.currentIndex.set(index);
-      this.isTransitioning.set(false);
-      this.nextIndex.set(index);
-      const active = this.browser.doc?.querySelectorAll('video')[0] as HTMLVideoElement | undefined;
-      if (active) {
-        active.currentTime = 0;
-        active.load();
-        active.play().catch(() => undefined);
-      }
-    }, 420);
-  }
-
-  goToNext(): void {
-    if (this.isPaused()) {
-      return;
-    }
-    const next = (this.currentIndex() + 1) % this.clips.length;
-    this.advanceTo(next);
+    this.zone.runOutsideAngular(() => {
+      // Let Angular update the bound src before loading the new clip.
+      setTimeout(() => {
+        const v = this.videoRef?.nativeElement as HTMLVideoElement | undefined;
+        if (!v || typeof v.play !== 'function') return;
+        v.currentTime = 0;
+        v.load();
+        v.play().catch(() => undefined);
+        this.playTimer = setTimeout(() => {
+          this.playTimer = null;
+          this.zone.run(() => {
+            const next = (this.currentIndex() + 1) % this.clips.length;
+            this.currentIndex.set(next);
+            this.playCurrent();
+          });
+        }, 3000);
+      }, 0);
+    });
   }
 
   selectClip(index: number): void {
-    if (index === this.currentIndex()) {
-      return;
+    if (index !== this.currentIndex()) {
+      this.currentIndex.set(index);
     }
-    this.advanceTo(index);
-  }
-
-  private advanceTo(index: number): void {
-    const next = index % this.clips.length;
-    this.nextIndex.set(next);
-    this.isTransitioning.set(true);
-    const incoming = this.browser.doc?.querySelectorAll('video')[1] as HTMLVideoElement | undefined;
-    if (incoming) {
-      incoming.src = this.clips[next].src as unknown as string;
-      incoming.currentTime = 0;
-      incoming.load();
-      incoming.play().catch(() => undefined);
-    }
-    this.activateVideo(next);
-  }
-
-  pauseAutoplay(): void {
-    this.isPaused.set(true);
-  }
-
-  resumeAutoplay(): void {
-    this.isPaused.set(false);
+    this.playCurrent();
   }
 }
