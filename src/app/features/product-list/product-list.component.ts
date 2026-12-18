@@ -148,44 +148,37 @@ export class ProductListComponent implements OnInit {
       if (query) filter.q = query;
 
       this.filter.set(filter);
-
-      if (category && subCategory) {
-        this.loadMaterials(category, subCategory);
-      } else {
-        this.loadProducts(filter);
-      }
+      this.loadMaterials(filter);
     });
   }
 
-  private loadMaterials(category: string, subCategory: string): void {
+  private loadMaterials(filter: ProductFilter): void {
     this.loading.set(true);
     this.materialsMode.set(true);
-    this.productService.getMaterialsBySubCategory(category, subCategory).subscribe({
+    this.productService.getAllMaterials().subscribe({
       next: items => {
         // Region blocking: hide materials not sellable in the visitor's country.
         const country = this.geo.country();
-        this.materials.set(country
+        let list = country
           ? items.filter(m => !isMaterialBlocked(m, country, this.geo.blockedIds()))
-          : items);
+          : items;
+        if (filter.category) list = list.filter(m => (m.category ?? 'Other') === filter.category);
+        if (filter.subCategory) list = list.filter(m => (m.sub_category ?? 'General') === filter.subCategory);
+        if (filter.brand) list = list.filter(m => (m.brand ?? '') === filter.brand);
+        if (filter.q) {
+          const q = filter.q.toLowerCase().trim();
+          list = list.filter(m =>
+            (m.name ?? m.product_code).toLowerCase().includes(q) ||
+            m.product_code.toLowerCase().includes(q) ||
+            (m.description?.toLowerCase().includes(q) ?? false) ||
+            (m.brand?.toLowerCase().includes(q) ?? false)
+          );
+        }
+        this.materials.set(list);
         this.loading.set(false);
       },
       error: () => {
         this.materials.set([]);
-        this.loading.set(false);
-      },
-    });
-  }
-
-  private loadProducts(filter: ProductFilter): void {
-    this.loading.set(true);
-    this.materialsMode.set(false);
-    this.productService.getProducts(filter).subscribe({
-      next: result => {
-        this.products.set(result.items);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.products.set([]);
         this.loading.set(false);
       },
     });

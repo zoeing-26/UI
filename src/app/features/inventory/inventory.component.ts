@@ -34,7 +34,7 @@ import { LayoutWrapperComponent } from '../../shared/components/layouts/layout-w
           </p>
 
           <div class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 material-icons text-[var(--text-faint)] text-sm">search</span>
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 material-icons text-[var(--text-faint)] text-sm">search</span>
             <input
               type="text"
               [ngModel]="searchQuery()"

@@ -82,9 +82,9 @@ import { LogoComponent } from '../../../shared/components/logo/logo.component';
               <label class="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 Password
               </label>
-              <button type="button" class="text-xs font-semibold text-zoeing-primary hover:underline dark:text-zoeing-accent-light">
+              <a routerLink="/forgot-password" class="text-xs font-semibold text-zoeing-primary hover:underline dark:text-zoeing-accent-light">
                 Forgot password?
-              </button>
+              </a>
             </div>
             <div class="relative">
               <input
@@ -184,7 +184,7 @@ export class LoginComponent {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => this.router.navigate(['/']),
       error: (err) => {
-        this.error.set(err?.error?.message ?? 'Invalid email or password. Please try again.');
+        this.error.set(err?.error?.message ?? err?.error?.error ?? 'Invalid email or password. Please try again.');
         this.loading.set(false);
       },
     });

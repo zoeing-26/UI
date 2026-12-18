@@ -25,7 +25,7 @@ export class AuthService {
    * POST /api/v1/auth/login
    */
   login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('auth/login', credentials).pipe(
+    return this.api.post<AuthResponse>('v1/auth/login', credentials).pipe(
       tap(res => {
         this._token.set(res.accessToken);
         this._user.set(res.user);
@@ -39,7 +39,7 @@ export class AuthService {
    * POST /api/v1/auth/register
    */
   register(data: RegisterRequest): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('auth/register', data).pipe(
+    return this.api.post<AuthResponse>('v1/auth/register', data).pipe(
       tap(res => {
         this._token.set(res.accessToken);
         this._user.set(res.user);
@@ -47,6 +47,16 @@ export class AuthService {
         this.storage.setItem(this.USER_KEY, JSON.stringify(res.user));
       })
     );
+  }
+
+  /** POST /v1/auth/forgot-password */
+  requestPasswordReset(email: string): Observable<{ message: string; resetUrl?: string }> {
+    return this.api.post<{ message: string; resetUrl?: string }>('v1/auth/forgot-password', { email });
+  }
+
+  /** POST /v1/auth/reset-password */
+  resetPassword(payload: { uid: string; token: string; password: string }): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>('v1/auth/reset-password', payload);
   }
 
   /**

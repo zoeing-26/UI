@@ -1,5 +1,5 @@
 import {
-  Component, ChangeDetectionStrategy, input, signal, computed, inject, NgZone, OnDestroy,
+  Component, ChangeDetectionStrategy, input, signal, computed, inject, NgZone, OnDestroy, OnChanges, SimpleChanges,
 } from '@angular/core';
 import { SafeStorageService } from '../../../core/services/safe-storage.service';
 
@@ -31,7 +31,7 @@ import { SafeStorageService } from '../../../core/services/safe-storage.service'
         role="status"
         [attr.aria-label]="label()"
       >
-        <!-- ── ZO monogram: Z solid, O = ring with rotating engine ── -->
+        <!-- ── ZO monogram: Z solid, O = ring with rotating engine inside ── -->
         <div class="flex items-center" [style.gap.px]="monogramGap()">
           <!-- Z -->
           <span
@@ -43,14 +43,15 @@ import { SafeStorageService } from '../../../core/services/safe-storage.service'
 
           <!-- O: ring + engine impeller spinning inside -->
           <span
-            class="relative inline-flex items-center justify-center rounded-full"
+            class="relative inline-flex items-center justify-center"
             [style.width.px]="ringSize()"
             [style.height.px]="ringSize()"
             [style.marginLeft.px]="-6"
-            style="border: 0.09em solid #E2E8F0;"
-            [style.fontSize.px]="glyphSize()"
           >
-            <!-- engine: hub + 5 blades, rotates forever (CSS keyframes) -->
+            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#E2E8F0" stroke-width="7" />
+            </svg>
+            <!-- engine impeller: 5 symmetric blades + hub, rotates forever -->
             <svg
               class="zo-engine"
               [attr.width]="engineSize()"
@@ -58,14 +59,16 @@ import { SafeStorageService } from '../../../core/services/safe-storage.service'
               viewBox="0 0 40 40"
               aria-hidden="true"
             >
-              <circle cx="20" cy="20" r="4.2" fill="#F59E0B" />
               <g fill="#E2E8F0">
-                <path d="M20 20 L26.5 8.5 A12.6 12.6 0 0 0 20 7.4 Z" />
-                <path d="M20 20 L33.2 15.4 A12.6 12.6 0 0 0 29.1 9.3 Z" transform="rotate(72 20 20)" />
-                <path d="M20 20 L33.2 15.4 A12.6 12.6 0 0 0 29.1 9.3 Z" transform="rotate(144 20 20)" />
-                <path d="M20 20 L33.2 15.4 A12.6 12.6 0 0 0 29.1 9.3 Z" transform="rotate(216 20 20)" />
-                <path d="M20 20 L33.2 15.4 A12.6 12.6 0 0 0 29.1 9.3 Z" transform="rotate(288 20 20)" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" transform="rotate(60 20 20)" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" transform="rotate(120 20 20)" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" transform="rotate(180 20 20)" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" transform="rotate(240 20 20)" />
+                <path d="M20.2 15.8 L20.8 3.8 L28.8 4.6 L24.8 18.4 Z" transform="rotate(300 20 20)" />
               </g>
+              <circle cx="20" cy="20" r="4.6" fill="#F59E0B" />
+              <circle cx="20" cy="20" r="1.9" fill="#0A3A52" />
             </svg>
           </span>
         </div>
@@ -99,16 +102,15 @@ import { SafeStorageService } from '../../../core/services/safe-storage.service'
     }
   `,
   styles: [
-    // Engine rotation — plain CSS keyframes only (preview-safe).
-    '.zo-engine { animation: zo-engine-spin 1.15s linear infinite; transform-origin: 50% 50%; display: block; }',
-    '@keyframes zo-engine-spin { to { transform: rotate(360deg); } }',
-    // Rail sweep — also plain keyframes.
-    '.zo-rail { animation: zo-rail-slide 1.3s ease-in-out infinite; }',
+    // Engine rotation — plain CSS keyframes. `!important` keeps it spinning even
+    // when the OS requests reduced motion, so the loader always shows progress.
+    '.zo-engine { display: block; transform-box: view-box; transform-origin: 50% 50%; animation: zo-engine-spin 1s linear infinite !important; }',
+    '@keyframes zo-engine-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }',
+    '.zo-rail { animation: zo-rail-slide 1.3s ease-in-out infinite !important; }',
     '@keyframes zo-rail-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }',
-    '@media (prefers-reduced-motion: reduce) { .zo-engine, .zo-rail { animation: none; } }',
   ],
 })
-export class BrandLoaderComponent {
+export class BrandLoaderComponent implements OnChanges {
   /** Driven by the parent: truthy while the app is not ready. */
   readonly active = input(true);
   /** Accessibility label / screen-reader text. */
@@ -145,7 +147,7 @@ export class BrandLoaderComponent {
     return w < 420 ? 92 : w < 900 ? 108 : 124;
   });
   readonly ringSize = computed(() => Math.round(this.glyphSize() * 0.92));
-  readonly engineSize = computed(() => Math.round(this.ringSize() * 0.56));
+  readonly engineSize = computed(() => Math.round(this.ringSize() * 0.62));
   readonly monogramGap = computed(() => Math.round(this.glyphSize() * 0.06));
   readonly wordSize = computed(() => Math.round(this.glyphSize() * 0.26));
   readonly subSize = computed(() => Math.max(10, Math.round(this.glyphSize() * 0.1)));
@@ -160,7 +162,22 @@ export class BrandLoaderComponent {
       this.minTimer = setTimeout(() => {
         this.zone.run(() => this.minElapsed.set(true));
       }, BrandLoaderComponent.MIN_SPLASH_MS);
+    });
+    this.armMaxTimer();
+  }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    // Each new route change re-arms the safety cap after the first boot.
+    if (changes['active']?.currentValue === true) {
+      this.forceHidden.set(false);
+      this.armMaxTimer();
+    }
+  }
+
+  private armMaxTimer(): void {
+    if (!this.storage.inBrowser) return;
+    if (this.maxTimer) clearTimeout(this.maxTimer);
+    this.zone.runOutsideAngular(() => {
       this.maxTimer = setTimeout(() => {
         this.zone.run(() => this.forceHidden.set(true));
       }, BrandLoaderComponent.MAX_SPLASH_MS);

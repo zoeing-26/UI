@@ -261,7 +261,7 @@ export class RegisterComponent {
     this.auth.register(payload).subscribe({
       next: () => this.router.navigate(['/']),
       error: (err) => {
-        this.error.set(err?.error?.message ?? 'Registration failed. Please try again.');
+        this.error.set(err?.error?.message ?? err?.error?.error ?? 'Registration failed. Please try again.');
         this.loading.set(false);
       },
     });

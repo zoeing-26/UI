@@ -11,8 +11,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       switch (error.status) {
         case 401:
-          // Unauthorized — clear auth state (signals + localStorage) and redirect to home
-          auth.logout();
+          // Failed login/register is a form error, not an expired session.
+          if (!req.url.includes('/auth/login') && !req.url.includes('/auth/register')) {
+            // Unauthorized — clear auth state (signals + localStorage) and redirect to home
+            auth.logout();
+          }
           break;
         case 403:
           console.error('[Error] 403 Forbidden:', req.url);
